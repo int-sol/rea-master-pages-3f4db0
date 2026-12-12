@@ -154,6 +154,67 @@
     .seg button.on { background: var(--seg-on); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); }
     .seg button.next:not(.on) { box-shadow: inset 0 0 0 1.5px var(--accent); }
     .exblock p { margin-top: 2px; }
+    .body-stage {
+      position: relative;
+      height: 58vh;
+      min-height: 300px;
+      max-height: 520px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--fill);
+      touch-action: none;
+    }
+    .body-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; z-index: 0; }
+    .body-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 8px;
+      pointer-events: none;
+    }
+    .body-tools { display: flex; gap: 6px; pointer-events: auto; }
+    .body-tools button, .body-sheet button {
+      min-height: 44px;
+      border: 0;
+      border-radius: 22px;
+      background: var(--card);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 14px;
+      padding: 0 12px;
+    }
+    .body-legend {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 11px;
+      line-height: 14px;
+      background: color-mix(in srgb, var(--card) 90%, transparent);
+      border-radius: 12px;
+      padding: 6px 8px;
+      pointer-events: none;
+    }
+    .body-legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+    .body-sheet {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      z-index: 3;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+    .body-sheet .chips { margin-top: 8px; }
+    .body-sheet button.on { background: var(--accent); color: var(--accent-ink); }
+    .body-hint { margin: 8px 2px 0; }
     .stack { padding: 12px 16px; }
     .field, textarea, select.full {
       width: 100%;
@@ -3812,6 +3873,27 @@
     ];
   }
 
+  // demo/muscles.ts
+  var MUSCLE_INFO = {
+    traps: { name: "Traps", blurb: "Between your neck and shoulders; they shrug and hold your posture.", view: "back" },
+    "front-delts": { name: "Front delts", blurb: "The front of your shoulders; they lift your arms forward.", view: "front" },
+    "side-delts": { name: "Side delts", blurb: "The outside of your shoulders; makes shoulders look wider.", view: "side" },
+    "rear-delts": { name: "Rear delts", blurb: "The back of your shoulders; they pull your arms rearward.", view: "back" },
+    chest: { name: "Chest", blurb: "The front of your upper torso; it presses and brings the arms in.", view: "front" },
+    "upper-back": { name: "Upper back", blurb: "Between the shoulder blades; it pulls the shoulders back.", view: "back" },
+    lats: { name: "Lats", blurb: "The wide muscles down the sides of your back; used in pull-ups.", view: "back" },
+    abs: { name: "Abs", blurb: "The front of your stomach; they brace and curl the torso.", view: "front" },
+    biceps: { name: "Biceps", blurb: "The front of the upper arm; they bend the elbow.", view: "front" },
+    triceps: { name: "Triceps", blurb: "The back of the upper arm; they straighten the elbow.", view: "back" },
+    glutes: { name: "Glutes", blurb: "Your seat; they extend the hip when you stand and climb.", view: "back" },
+    quads: { name: "Quads", blurb: "The front of the thighs; they straighten the knee.", view: "front" },
+    hams: { name: "Hamstrings", blurb: "The back of the thighs; they bend the knee.", view: "back" },
+    calves: { name: "Calves", blurb: "The back of the lower leg; they rise you onto your toes.", view: "back" }
+  };
+  function figureSex(gender) {
+    return gender === "female" ? "female" : "male";
+  }
+
   // src/rng.ts
   function fnv1a32(text) {
     let h2 = 2166136261;
@@ -5916,6 +5998,8 @@
     seed: "",
     muscles: {}
   };
+  var bodyHandle = null;
+  var mountGen = 0;
   var state;
   var pending = null;
   var flash = "";
@@ -6135,8 +6219,57 @@
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#000000" : "#f2f2f7");
     document.body.classList.toggle("resting", ui.logging && restEnds > Date.now());
   }
+  function webglOk() {
+    try {
+      const canvas = document.createElement("canvas");
+      return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+    } catch {
+      return false;
+    }
+  }
+  function teardownBody() {
+    mountGen += 1;
+    bodyHandle?.dispose();
+    bodyHandle = null;
+  }
+  function syncMuscleChips() {
+    for (const button of document.querySelectorAll("[data-action='set-muscle']")) {
+      const muscle = button.dataset.muscle ?? "";
+      button.classList.toggle("on", button.dataset.value === String(form.muscles[muscle] ?? 2));
+    }
+  }
+  async function mountBody() {
+    const gen = mountGen;
+    const host = document.getElementById("body-host");
+    if (!host || !webglOk()) return;
+    host.replaceChildren(h("p", { class: "sub", style: "padding:16px" }, "Loading the figure\u2026"));
+    try {
+      const mod = await new Function("s", "return import(s)")("./vendor/body.js");
+      if (gen !== mountGen || !host.isConnected) return;
+      host.replaceChildren();
+      const handle = await mod.mount(host, {
+        sex: figureSex(form.gender),
+        emphasis: form.muscles,
+        reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+        onEmphasis: (key, value) => {
+          if (value === 2) delete form.muscles[key];
+          else form.muscles[key] = value;
+          syncMuscleChips();
+          void persist();
+        }
+      });
+      if (gen !== mountGen) {
+        handle.dispose();
+        return;
+      }
+      bodyHandle = handle;
+    } catch {
+      if (gen === mountGen && host.isConnected) host.replaceChildren(h("p", { class: "sub", style: "padding:16px" }, "The 3D figure could not be loaded. Use the list below."));
+    }
+  }
   function render() {
     if (!state) return;
+    teardownBody();
     syncChrome();
     const current = tab();
     const screenKey = `${current}:${ui.logging && state.draft ? "log" : "home"}:${ui.wizard ?? ""}`;
@@ -6170,6 +6303,7 @@
     bindAddSearch();
     const gymQ = document.getElementById("gym-q");
     if (gymQ && ui.gymQuery) gymQ.value = ui.gymQuery;
+    if (tab() === "plan" && ui.wizard === 4) void mountBody();
   }
   function emptyState2(title, body, action, label) {
     return h("div", { class: "empty" }, h("h2", {}, title), h("p", { class: "sub" }, body), h("div", { class: "gap-lg" }), h("button", { type: "button", class: "primary", "data-action": action }, label));
@@ -6496,13 +6630,18 @@
       );
       box.append(flags);
     } else {
-      box.append(h("p", { class: "sub" }, "Leave a muscle on Normal unless you want more or less of it."));
-      box.append(h("div", { class: "gap" }));
-      const list = h("div", { class: "inset" });
+      box.append(h("p", { class: "sub" }, "Tap a muscle on the figure, or use the list. Normal leaves it as it is."));
+      const stage = h("div", { id: "body-host", class: "body-stage" });
+      if (!webglOk()) stage.append(h("p", { class: "sub", style: "padding:16px" }, "3D isn\u2019t available on this device. Use the list below."));
+      box.append(h("div", { class: "gap" }), stage);
+      box.append(h("p", { class: "body-hint sub" }, "Drag inside the figure to turn it. Pinch to zoom. To move the page, scroll on this list."));
+      box.append(h("button", { type: "button", class: "quiet", style: "padding-left:0", "data-action": "reset-muscles" }, "Reset all to Normal"));
+      const list = h("div", { id: "muscle-list", class: "inset" });
       for (const m of TPG_MUSCLES) {
+        const info = MUSCLE_INFO[m];
         const current = String(form.muscles[m] ?? 2);
         const row = h("div", { class: "stack" });
-        row.append(h("strong", {}, muscleName(m)));
+        row.append(h("strong", {}, info.name), h("p", { class: "sub" }, info.blurb));
         const chips = h("div", { class: "chips", style: "margin-top:8px" });
         for (const [value, label] of [["2", "Normal"], ["3", "More"], ["1", "Less"]]) {
           chips.append(h("button", { type: "button", class: current === value ? "on" : "", "data-action": "set-muscle", "data-muscle": m, "data-value": value }, label));
@@ -6769,6 +6908,16 @@
     root.append(h("p", { class: "kicker" }, "On this phone"));
     root.append(h("div", { class: "inset" }, h("button", { type: "button", class: "line", "data-action": "open-export" }, h("span", { class: "grow" }, "Back up or restore"), h("span", { class: "sub" }, "\u203A"))));
     root.append(h("p", { class: "sub", style: "margin:8px 16px 0" }, "Add this page to your Home Screen so the log stays on the phone."));
+    root.append(h("p", { class: "kicker" }, "About"));
+    root.append(
+      h(
+        "div",
+        { class: "inset card-pad" },
+        h("p", {}, "The body in the plan builder is adapted from the MakeHuman base mesh, shared under CC0. Helper parts were left out, and the surface was divided into the muscles this plan uses."),
+        h("p", { class: "sub", style: "margin-top:8px" }, "MakeHuman assets \xA9 2020 Data Collection AB, Joel Palmius and Jonas Hauquier, CC0 1.0. https://static.makehumancommunity.org/about/license.html"),
+        h("p", { class: "sub", style: "margin-top:8px" }, "Turning that figure uses three.js, published under the MIT licence. Copyright \xA9 2010\u20132024 three.js authors. https://github.com/mrdoob/three.js/blob/dev/LICENSE")
+      )
+    );
   }
   function settingNumber(id, label, value, unit) {
     return h("div", { class: "line" }, h("span", { class: "grow" }, label), h("input", { id, class: "num", type: "number", inputmode: "decimal", step: "0.5", value: String(value), "aria-label": label }), h("span", { class: "sub" }, unit));
@@ -7098,6 +7247,7 @@
     if (gym.id === "my-gym") state = replaceMyGymEquipment(state, equipment);
   }
   async function click(action, node) {
+    let keepView = false;
     if (ui.logging) readLogger();
     else if (ui.editId && tab() === "history") readEdit(ui.editId);
     if (action === "go-plan") location.hash = "#plan";
@@ -7283,6 +7433,13 @@
       const value = Number(node.dataset.value);
       if (value === 2) delete form.muscles[muscle];
       else if (value === 1 || value === 3) form.muscles[muscle] = value;
+      bodyHandle?.setEmphasis(form.muscles);
+      bodyHandle?.focus(muscle);
+      keepView = true;
+    } else if (action === "reset-muscles") {
+      form.muscles = {};
+      bodyHandle?.setEmphasis({});
+      keepView = true;
     } else if (action === "generate") onGenerate();
     else if (action === "export") {
       const file = exportBackup(state, (/* @__PURE__ */ new Date()).toISOString());
@@ -7299,6 +7456,10 @@
     else if (action === "rest-less") restEnds = Math.max(Date.now() + 1e3, restEnds - 15e3);
     else if (action === "rest-stop") restEnds = 0;
     await persist();
+    if (keepView) {
+      syncMuscleChips();
+      return;
+    }
     render();
     bindExerciseSearch();
   }
