@@ -150,7 +150,10 @@
       border-radius: 12px;
     }
     .seg button { flex: 1; border-radius: 10px; background: transparent; min-width: 0; white-space: nowrap; font-size: 15px; padding: 0 4px; }
+    .seg.weeks button { font-size: 13px; padding: 0 2px; }
     .seg button.on { background: var(--seg-on); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); }
+    .seg button.next:not(.on) { box-shadow: inset 0 0 0 1.5px var(--accent); }
+    .exblock p { margin-top: 2px; }
     .stack { padding: 12px 16px; }
     .field, textarea, select.full {
       width: 100%;
@@ -3664,6 +3667,151 @@
     }
   }
 
+  // demo/labels.ts
+  var SPLIT_CHOICES = [
+    { value: "auto", title: "Choose for me", detail: "Picks a split that fits how many days you train." },
+    { value: "full-body", title: "Full body", detail: "Every workout trains your whole body." },
+    { value: "upper-lower", title: "Upper / lower", detail: "Upper-body days (chest, back, shoulders, arms) alternate with leg days." },
+    { value: "push-pull", title: "Push / pull", detail: "Push days are chest, shoulders, and triceps. Pull days are back and biceps." },
+    { value: "push-pull-legs", title: "Push / pull / legs", detail: "Push, pull, and leg days take turns." },
+    {
+      value: "push-pull-legs-upper-lower",
+      title: "Mix of those",
+      detail: "Push, pull, and leg days, plus full upper-body days and leg days."
+    }
+  ];
+  var DAY_PLAIN = {
+    fullBody: "Full body",
+    fullBody2: "Full body",
+    Ganzk\u00F6rper: "Full body",
+    GK: "Full body",
+    upper: "Upper body",
+    upper2: "Upper body",
+    Oberk\u00F6rper: "Upper body",
+    OK: "Upper body",
+    lower: "Legs",
+    lower2: "Legs",
+    Unterk\u00F6rper: "Legs",
+    UK: "Legs",
+    push: "Push",
+    Push: "Push",
+    pull: "Pull",
+    Pull: "Pull",
+    legs: "Legs",
+    Legs: "Legs"
+  };
+  function daysPhrase(n) {
+    return n === 1 ? "1 day a week." : `${n} days a week.`;
+  }
+  var SPLITS = {
+    Ganzk\u00F6rper: {
+      title: "Full body split",
+      detail: (n) => `Every session trains your whole body. ${daysPhrase(n)}`
+    },
+    "Ganzk\xF6rper Hybrid": {
+      title: "Full body split",
+      detail: (n) => `Every session trains your whole body, with a little extra on some days. ${daysPhrase(n)}`
+    },
+    "OK-UK": {
+      title: "Upper / lower split",
+      detail: (n) => `Alternates upper-body days (chest, back, shoulders, arms) with leg days. ${daysPhrase(n)}`
+    },
+    "OK-UK Hybrid": {
+      title: "Upper / lower split",
+      detail: (n) => `Alternates upper-body days (chest, back, shoulders, arms) with leg days, and one day mixes both. ${daysPhrase(n)}`
+    },
+    "Push-Pull": {
+      title: "Push / pull split",
+      detail: (n) => `Push days work chest, shoulders, and triceps. Pull days work back and biceps. ${daysPhrase(n)}`
+    },
+    "Push-Pull-Legs": {
+      title: "Push / pull / legs split",
+      detail: (n) => `Rotates a push day (chest, shoulders, triceps), a pull day (back, biceps), and a leg day. ${daysPhrase(n)}`
+    },
+    "Push-Pull-Legs Hybrid": {
+      title: "Push / pull / legs split",
+      detail: (n) => `Rotates push, pull, and leg days, with one extra mixed day. ${daysPhrase(n)}`
+    },
+    "PPL-OK-UK": {
+      title: "Push, pull, legs, and upper / lower",
+      detail: (n) => `Some days are push, pull, or legs. Others are a full upper body or a full leg day. ${daysPhrase(n)}`
+    }
+  };
+  function planKey(name) {
+    return name.replace(/ \d{4}-\d{2}-\d{2}$/, "");
+  }
+  function splitCopy(name, daysPerWeek) {
+    const key = planKey(name);
+    const found = SPLITS[key];
+    const n = Math.max(1, daysPerWeek);
+    if (!found) return { title: key, detail: daysPhrase(n) };
+    return { title: found.title, detail: found.detail(n) };
+  }
+  function dayPlain(name) {
+    return DAY_PLAIN[name] ?? name;
+  }
+  function dayHeading(name, index) {
+    return `Day ${index + 1} \xB7 ${dayPlain(name)}`;
+  }
+  var MUSCLE_ORDER = ["Chest", "Back", "Shoulders", "Arms", "Biceps", "Triceps", "Quads", "Hamstrings", "Glutes", "Calves", "Abs", "Traps"];
+  function muscleGroup(id) {
+    if (id === "chest") return "Chest";
+    if (id === "lats" || id === "upper-back") return "Back";
+    if (id === "traps") return "Traps";
+    if (id === "front-delts" || id === "side-delts" || id === "rear-delts") return "Shoulders";
+    if (id === "biceps") return "Biceps";
+    if (id === "triceps") return "Triceps";
+    if (id === "quads") return "Quads";
+    if (id === "hams") return "Hamstrings";
+    if (id === "glutes") return "Glutes";
+    if (id === "calves") return "Calves";
+    if (id === "abs") return "Abs";
+    return "";
+  }
+  function muscleSummary(ids) {
+    const found = /* @__PURE__ */ new Set();
+    for (const id of ids) {
+      const group = muscleGroup(id);
+      if (group) found.add(group);
+    }
+    if (found.has("Biceps") && found.has("Triceps")) {
+      found.delete("Biceps");
+      found.delete("Triceps");
+      found.add("Arms");
+    }
+    return MUSCLE_ORDER.filter((name) => found.has(name)).join(", ");
+  }
+  function weekSegment(index, light) {
+    return light ? `${index + 1} \xB7 Light` : String(index + 1);
+  }
+  function weekCaption(planDuration, deload) {
+    if (planDuration <= 1) return "This plan keeps repeating. There is no fixed last week.";
+    if (deload) {
+      const last = planDuration + 1;
+      return `Weights build up over weeks 1\u2013${planDuration}. Week ${last} is a lighter recovery week.`;
+    }
+    return `Weights build up across these ${planDuration} weeks.`;
+  }
+  function workLine(sets, reps) {
+    const setWord = sets === 1 ? "set" : "sets";
+    const repWord = reps === 1 ? "rep" : "reps";
+    return `${sets} ${setWord} \xD7 ${reps} ${repWord}`;
+  }
+  function effortLine(rir, track) {
+    if (!track) return null;
+    if (rir <= 0) return "Go to failure";
+    if (rir === 1) return "Stop about 1 rep before failure";
+    return `Stop about ${rir} reps before failure`;
+  }
+  function howToRead(planDuration, deload) {
+    return [
+      "The title is how the week is split. The line under it says what each kind of day trains.",
+      weekCaption(planDuration, deload),
+      "\u201C4 sets \xD7 4 reps\u201D means four rounds of four reps.",
+      "\u201CStop about 3 reps before failure\u201D means you could still have done about 3 more."
+    ];
+  }
+
   // src/rng.ts
   function fnv1a32(text) {
     let h2 = 2166136261;
@@ -5688,36 +5836,6 @@
   }
 
   // demo/main.ts
-  var DAY_EN = {
-    fullBody: "Full body",
-    upper: "Upper",
-    lower: "Lower",
-    fullBody2: "Full body",
-    upper2: "Upper",
-    lower2: "Lower",
-    push: "Push",
-    pull: "Pull",
-    legs: "Legs",
-    Ganzk\u00F6rper: "Full body",
-    Oberk\u00F6rper: "Upper",
-    Unterk\u00F6rper: "Lower",
-    GK: "Full body",
-    OK: "Upper",
-    UK: "Lower",
-    Push: "Push",
-    Pull: "Pull",
-    Legs: "Legs"
-  };
-  var PLAN_EN = {
-    Ganzk\u00F6rper: "Full body",
-    "OK-UK": "Upper / lower",
-    "Push-Pull": "Push / pull",
-    "Push-Pull-Legs": "Push / pull / legs",
-    "Ganzk\xF6rper Hybrid": "Full body",
-    "OK-UK Hybrid": "Upper / lower",
-    "Push-Pull-Legs Hybrid": "Push / pull / legs",
-    "PPL-OK-UK": "Push, pull, legs, upper / lower"
-  };
   var MUSCLE = {
     traps: "Traps",
     "front-delts": "Front delts",
@@ -5814,7 +5932,8 @@
     month: (/* @__PURE__ */ new Date()).getMonth() + 1,
     pickedDate: "",
     wizard: null,
-    browseWeek: 0,
+    browseWeek: null,
+    showGuide: false,
     openDay: null,
     sheet: null,
     summary: null,
@@ -5856,9 +5975,20 @@
     const hint = machineHint(id, machines);
     return hint ? tidy(hint) : "";
   }
-  function weekShort(plan, week) {
-    if (isDeload(plan, week)) return "Easy";
-    return String(week + 1);
+  function guideSeen() {
+    try {
+      return localStorage.getItem("training-log-hint-plan") === "1";
+    } catch {
+      return false;
+    }
+  }
+  function viewedWeek(plan, fallback) {
+    const max = Math.max(0, weekCount(plan) - 1);
+    const raw = ui.browseWeek == null ? fallback : ui.browseWeek;
+    return Math.min(Math.max(raw, 0), max);
+  }
+  function dayMuscles(ids) {
+    return muscleSummary(ids.map((id) => muscleOf(id)));
   }
   function muscleOf(id) {
     return EXERCISE_BY_ID.get(id)?.muscle ?? "";
@@ -5896,11 +6026,7 @@
     }
   }
   function planTitle(name) {
-    const base = name.replace(/ \d{4}-\d{2}-\d{2}$/, "");
-    return PLAN_EN[base] ?? base;
-  }
-  function dayTitle(name) {
-    return DAY_EN[name] ?? name;
+    return splitCopy(name, 1).title;
   }
   function prLabel(kind) {
     if (kind === "heaviest") return "Heaviest";
@@ -5915,11 +6041,6 @@
     if (plan.planDuration === 1 && !plan.deload) return 1;
     return plan.planDuration + (plan.deload ? 1 : 0);
   }
-  function weekName(plan, week) {
-    if (isDeload(plan, week)) return "Deload";
-    if (plan.planDuration === 1) return "Week 1";
-    return `Week ${week + 1}`;
-  }
   function targetOf(plan, exerciseIndex, dayIndex, week) {
     const ex = plan.days[dayIndex].exercises[exerciseIndex];
     if (isDeload(plan, week)) {
@@ -5929,8 +6050,22 @@
     const w = ex.weeks[Math.min(week, ex.weeks.length - 1)] ?? ex.weeks[0];
     return { sets: w.sets, reps: w.reps ?? 8, rir: w.rir ?? 2, deload: false };
   }
-  function effortText(plan, reps, rir) {
-    return plan.trackRir ? `${reps} reps \xB7 ${rir} in reserve` : `${reps} reps`;
+  function exerciseBlock(name, plan, sets, reps, rir, hint) {
+    const block = h("div", { class: "grow exblock" });
+    block.append(h("strong", {}, name), h("p", {}, workLine(sets, reps)));
+    const effort = effortLine(rir, plan.trackRir);
+    if (effort) block.append(h("p", { class: "sub" }, effort));
+    if (hint) block.append(h("p", { class: "sub" }, hint));
+    return block;
+  }
+  function guideBox(plan) {
+    if (!(ui.showGuide || !guideSeen())) {
+      return h("button", { type: "button", class: "quiet", style: "padding-left:0", "data-action": "show-guide" }, "How to read this");
+    }
+    const box = h("div", { class: "coach", style: "margin-top:12px" });
+    for (const line of howToRead(plan.planDuration, plan.deload)) box.append(h("p", { style: "margin-top:6px" }, line));
+    box.append(h("button", { type: "button", class: "quiet", style: "padding-left:0", "data-action": "dismiss-guide" }, "Got it"));
+    return box;
   }
   function buildDraft(saved, week, day) {
     const plan = saved.plan;
@@ -6050,33 +6185,62 @@
       return;
     }
     const plan = saved.plan;
-    const week = state.cursor.weekIndex;
+    const next = state.cursor.weekIndex;
+    const week = viewedWeek(plan, next);
     const day = state.cursor.dayIndex;
     const dayPlan = plan.days[day];
-    root.append(h("p", { class: "sub" }, `${planTitle(saved.name)} \xB7 ${weekName(plan, week)}`));
-    root.append(h("div", { class: "gap" }));
-    root.append(weekStrip(plan, week, "today"));
-    root.append(h("div", { class: "gap" }));
-    root.append(h("h2", {}, dayTitle(dayPlan.name)));
+    const copy = splitCopy(saved.name, plan.days.length);
+    root.append(h("h2", {}, copy.title), h("p", { class: "sub" }, copy.detail));
+    root.append(weekBlock(plan, week, next, "today"));
+    root.append(h("h2", { style: "margin-top:16px" }, dayHeading(dayPlan.name, day)));
+    const muscles = dayMuscles(dayPlan.exercises.map((ex) => ex.exerciseId));
+    if (muscles) root.append(h("p", { class: "sub" }, muscles));
     root.append(h("div", { class: "gap" }));
     const list = h("div", { class: "inset" });
     dayPlan.exercises.forEach((ex, i) => {
       const t = targetOf(plan, i, day, week);
       const sets = isDeload(plan, week) ? deloadWorkingSets(t.sets) : t.sets;
-      const hint = hintFor(ex.exerciseId);
-      const text = h("div", { class: "grow" }, h("strong", {}, nameOf(ex.exerciseId)), h("p", { class: "sub" }, `${sets} \xD7 ${effortText(plan, t.reps, t.rir)}${hint ? ` \xB7 ${hint}` : ""}`));
-      list.append(h("div", { class: "line" }, text));
+      list.append(h("div", { class: "line" }, exerciseBlock(nameOf(ex.exerciseId), plan, sets, t.reps, t.rir, hintFor(ex.exerciseId))));
     });
     root.append(list);
     root.append(h("div", { class: "gap-lg" }));
-    root.append(h("button", { class: "primary", type: "button", "data-action": state.draft ? "resume" : "start" }, state.draft ? "Resume workout" : "Start workout"));
+    const startLabel = week === next ? state.draft ? "Resume workout" : "Start workout" : `Start week ${next + 1}`;
+    root.append(h("button", { class: "primary", type: "button", "data-action": state.draft && week === next ? "resume" : "start" }, startLabel));
   }
-  function weekStrip(plan, selected, scope) {
-    const seg = h("div", { class: "seg" });
+  function weekStrip(plan, selected, next, scope) {
+    const seg = h("div", { class: "seg weeks" });
     for (let i = 0; i < weekCount(plan); i++) {
-      seg.append(h("button", { type: "button", class: i === selected ? "on" : "", "data-action": "browse-week", "data-week": String(i), "data-scope": scope }, weekShort(plan, i)));
+      const light = isDeload(plan, i);
+      const cls = [i === selected ? "on" : "", next != null && i === next && i !== selected ? "next" : ""].filter(Boolean).join(" ");
+      seg.append(
+        h(
+          "button",
+          {
+            type: "button",
+            class: cls,
+            "data-action": "browse-week",
+            "data-week": String(i),
+            "data-scope": scope,
+            "aria-label": light ? `Week ${i + 1}, light recovery week` : `Week ${i + 1}`
+          },
+          weekSegment(i, light)
+        )
+      );
     }
     return seg;
+  }
+  function weekBlock(plan, viewed, next, scope) {
+    const total = weekCount(plan);
+    const box = h("div");
+    const lookingElsewhere = next != null && viewed !== next;
+    box.append(h("p", { style: "font-weight:600;margin-top:16px" }, lookingElsewhere ? `Looking at week ${viewed + 1} of ${total}` : `Week ${viewed + 1} of ${total}`));
+    box.append(h("p", { class: "sub" }, weekCaption(plan.planDuration, plan.deload)));
+    if (next == null) box.append(h("p", { class: "sub" }, viewed === 0 ? "You will start on this week." : "You will start on week 1. The outlined number is that week."));
+    else if (!lookingElsewhere) box.append(h("p", { class: "sub" }, "This is the week to train next."));
+    else box.append(h("p", { class: "sub" }, `Your next workout is week ${next + 1}. The outlined number is that week.`));
+    box.append(h("div", { class: "gap" }), weekStrip(plan, viewed, next, scope));
+    if (lookingElsewhere) box.append(h("button", { type: "button", class: "quiet", style: "padding-left:0", "data-action": "week-next" }, `Back to week ${next + 1}`));
+    return box;
   }
   function renderLogger(root) {
     const draft = state.draft;
@@ -6084,7 +6248,7 @@
     const gym = activeGym();
     const bar = h("div", { class: "workout-bar" });
     bar.append(
-      h("div", { class: "grow" }, h("div", { class: "clock", id: "elapsed" }, "0:00"), h("p", { class: "sub" }, `${dayTitle(draft.dayName)} \xB7 ${plan ? weekName(plan, draft.weekIndex) : "Workout"}`)),
+      h("div", { class: "grow" }, h("div", { class: "clock", id: "elapsed" }, "0:00"), h("p", { class: "sub" }, dayHeading(draft.dayName, draft.dayIndex)), h("p", { class: "sub" }, plan ? `Week ${draft.weekIndex + 1} of ${weekCount(plan)}` : "Workout")),
       h("button", { type: "button", class: "finish", "data-action": "finish" }, "Finish")
     );
     root.append(bar);
@@ -6107,7 +6271,9 @@
       const head = h("div", { class: "card-pad exhead" });
       const title = h("div", { class: "grow" }, h("h3", {}, nameOf(ex.exerciseId)));
       if (hint) title.append(h("p", { class: "sub" }, hint));
-      title.append(h("p", { class: "sub" }, `Target ${ex.plannedSets ?? ex.sets.length} \xD7 ${ex.targetReps ?? "\u2014"} \xB7 ${ex.targetRir ?? "\u2014"} in reserve`));
+      title.append(h("p", {}, workLine(ex.plannedSets ?? ex.sets.length, ex.targetReps ?? 0)));
+      const effort = effortLine(ex.targetRir ?? 0, plan?.trackRir ?? true);
+      if (effort) title.append(h("p", { class: "sub" }, effort));
       if (prev) title.append(h("p", { class: "sub" }, `Last time ${shortDate(prev.date)} \xB7 ${prev.sets.map((s) => `${fmt(s.weightKg)}\xD7${s.reps}`).join(", ")}`));
       head.append(title, h("button", { type: "button", class: "more", "data-action": "ex-menu", "data-ex": String(ei), "aria-label": "Exercise actions" }, "\xB7\xB7\xB7"));
       card.append(head);
@@ -6226,26 +6392,27 @@
       return;
     }
     const saved = activePlan();
-    if (saved && state.cursor) {
-      root.append(h("p", { class: "sub" }, "Active plan"));
-      root.append(h("h2", {}, planTitle(saved.name)));
-      root.append(h("div", { class: "gap" }));
-      const week = Math.min(ui.browseWeek, weekCount(saved.plan) - 1);
-      ui.browseWeek = week;
-      root.append(weekStrip(saved.plan, week, "plan"));
-      root.append(h("div", { class: "gap" }));
-      root.append(dayCards(saved.plan, week, true));
-    } else if (!pending) {
-      root.append(h("p", { class: "sub" }, "No active plan yet."));
-    }
     if (pending) {
-      root.append(h("div", { class: "gap-lg" }), h("h2", {}, planTitle(pending.name)), h("p", { class: "sub" }, "Not saved yet"));
-      root.append(h("div", { class: "gap" }));
-      const week = Math.min(ui.browseWeek, weekCount(pending) - 1);
-      root.append(weekStrip(pending, week, "pending"));
-      root.append(h("div", { class: "gap" }));
-      root.append(dayCards(pending, week, false));
+      const copy = splitCopy(pending.name, pending.days.length);
+      root.append(h("h2", {}, copy.title), h("p", { class: "sub" }, copy.detail));
+      root.append(h("p", { style: "font-weight:600;margin-top:12px" }, "Not saved yet"));
+      root.append(h("p", { class: "sub" }, "Save it to train from this plan."));
+      root.append(h("button", { type: "button", class: "primary", style: "margin-top:12px", "data-action": "save-plan" }, "Save plan"));
+      root.append(guideBox(pending));
+      const week = viewedWeek(pending, 0);
+      root.append(weekBlock(pending, week, 0, "pending"));
+      root.append(h("div", { class: "gap" }), dayCards(pending, week, false));
       root.append(h("div", { class: "gap" }), h("button", { type: "button", class: "primary", "data-action": "save-plan" }, "Save plan"));
+    } else if (saved && state.cursor) {
+      const copy = splitCopy(saved.name, saved.plan.days.length);
+      root.append(h("p", { class: "sub" }, "Active plan"));
+      root.append(h("h2", {}, copy.title), h("p", { class: "sub" }, copy.detail));
+      root.append(guideBox(saved.plan));
+      const week = viewedWeek(saved.plan, state.cursor.weekIndex);
+      root.append(weekBlock(saved.plan, week, state.cursor.weekIndex, "plan"));
+      root.append(h("div", { class: "gap" }), dayCards(saved.plan, week, true));
+    } else {
+      root.append(h("p", { class: "sub" }, "No active plan yet."));
     }
     if (state.plans.length) {
       root.append(h("p", { class: "kicker" }, "Saved"));
@@ -6270,8 +6437,8 @@
     plan.days.forEach((day, index) => {
       const open = ui.openDay === index;
       const card = h("button", { type: "button", class: "line", "data-action": "open-day", "data-day": String(index) });
-      const sets = day.exercises.reduce((sum, ex, i) => sum + (isDeload(plan, week) ? deloadWorkingSets(targetOf(plan, i, index, week).sets) : targetOf(plan, i, index, week).sets), 0);
-      card.append(h("span", { class: "grow" }, h("strong", {}, dayTitle(day.name)), h("p", { class: "sub" }, `${day.exercises.length} exercises \xB7 ${sets} sets`)), h("span", { class: "sub" }, open ? "Hide" : "View"));
+      const muscles = dayMuscles(day.exercises.map((ex) => ex.exerciseId));
+      card.append(h("span", { class: "grow" }, h("strong", {}, dayHeading(day.name, index)), h("p", { class: "sub" }, muscles || "Mixed muscles")), h("span", { class: "sub" }, open ? "Hide" : "View"));
       wrap.append(h("div", { class: "inset", style: "margin-bottom:8px" }, card));
       if (!open) return;
       const body = wrap.lastElementChild;
@@ -6279,8 +6446,7 @@
         const ex = day.exercises[i];
         const t = targetOf(plan, i, index, week);
         const n = isDeload(plan, week) ? deloadWorkingSets(t.sets) : t.sets;
-        const hint = hintFor(ex.exerciseId);
-        body.append(h("div", { class: "stack" }, h("strong", {}, nameOf(ex.exerciseId)), h("p", { class: "sub" }, `${n} \xD7 ${effortText(plan, t.reps, t.rir)}${hint ? ` \xB7 ${hint}` : ""}`)));
+        body.append(h("div", { class: "stack" }, exerciseBlock(nameOf(ex.exerciseId), plan, n, t.reps, t.rir, hintFor(ex.exerciseId))));
       }
       if (canStart) body.append(h("div", { class: "stack" }, h("button", { type: "button", class: "primary", "data-action": "start-day", "data-day": String(index), "data-week": String(week) }, "Start this day")));
     });
@@ -6307,15 +6473,10 @@
     } else if (step === 2) {
       box.append(h("p", { class: "sub" }, "Days each week"), h("div", { class: "gap" }));
       box.append(chipRow("frequency", ["1", "2", "3", "4", "5", "6"].map((v) => [v, v]), form.frequency));
-      box.append(h("div", { class: "gap-lg" }), h("p", { class: "sub" }, "Split"), h("div", { class: "gap" }));
-      box.append(chipRow("split", [
-        ["auto", "Choose for me"],
-        ["full-body", "Full body"],
-        ["upper-lower", "Upper / lower"],
-        ["push-pull", "Push / pull"],
-        ["push-pull-legs", "Push / pull / legs"],
-        ["push-pull-legs-upper-lower", "All of those"]
-      ], form.split));
+      box.append(h("div", { class: "gap-lg" }), h("p", { class: "sub" }, "How the week is split"), h("div", { class: "gap" }));
+      box.append(chipRow("split", SPLIT_CHOICES.map((choice) => [choice.value, choice.title]), form.split));
+      const chosen = SPLIT_CHOICES.find((choice) => choice.value === form.split);
+      if (chosen) box.append(h("p", { class: "sub", style: "margin-top:8px" }, chosen.detail));
     } else if (step === 3) {
       box.append(h("p", { class: "sub" }, "Length"), h("div", { class: "gap" }));
       box.append(chipRow("sessionDuration", [["short", "Short"], ["medium", "Medium"], ["long", "Long"]], form.sessionDuration));
@@ -6327,7 +6488,7 @@
       const flags = h("div", { class: "inset" });
       flags.append(
         flagRow("deload", "End with an easier week", form.deload),
-        flagRow("trackRir", "Track reps in reserve", form.trackRir),
+        flagRow("trackRir", "Remember reps left before failure", form.trackRir),
         flagRow("setPeriodisation", "Change the number of sets", form.setPeriodisation),
         flagRow("rirPeriodisation", "Change how hard sets feel", form.rirPeriodisation),
         flagRow("cond", "Add conditioning", form.cond),
@@ -6401,7 +6562,8 @@
       const list = h("div", { class: "inset" });
       for (const s of daySessions) {
         const mins = Math.max(1, Math.round((s.durationSec ?? 0) / 60));
-        list.append(h("button", { type: "button", class: "line", "data-action": "open-session", "data-id": s.id }, h("span", { class: "grow" }, h("strong", {}, dayTitle(s.dayName)), h("p", { class: "sub" }, `${mins} min \xB7 ${s.exercises.length} exercises`))));
+        const muscles = dayMuscles(s.exercises.map((ex) => ex.exerciseId));
+        list.append(h("button", { type: "button", class: "line", "data-action": "open-session", "data-id": s.id }, h("span", { class: "grow" }, h("strong", {}, dayHeading(s.dayName, s.dayIndex)), h("p", { class: "sub" }, `${mins} min${muscles ? ` \xB7 ${muscles}` : ""}`))));
       }
       root.append(list);
     }
@@ -6413,7 +6575,7 @@
     const earlier = finished().filter((s) => s.date < session.date || s.date === session.date && s.id < session.id);
     const prs = prsInSession(session, earlier);
     const card = h("div", { class: "inset card-pad" });
-    card.append(h("h2", {}, dayTitle(session.dayName)), h("p", { class: "sub" }, shortDate(session.date)));
+    card.append(h("h2", {}, dayHeading(session.dayName, session.dayIndex)), h("p", { class: "sub" }, shortDate(session.date)));
     if (prs.length) card.append(h("p", { class: "pr" }, prs.map((p) => `${prLabel(p.kind)} \xB7 ${nameOf(p.exerciseId)}`).join("  ")));
     session.exercises.forEach((ex, ei) => {
       card.append(h("h3", { style: "margin-top:16px" }, nameOf(ex.exerciseId)));
@@ -6943,10 +7105,17 @@
     else if (action === "start-day") {
       const saved = activePlan();
       if (saved && state.cursor) state.cursor = { ...state.cursor, dayIndex: Number(node.dataset.day), weekIndex: Number(node.dataset.week) };
-      beginWorkout("start");
-    } else if (action === "browse-week") {
       ui.browseWeek = Number(node.dataset.week);
-      if (node.dataset.scope === "today" && state.cursor) state.cursor = { ...state.cursor, weekIndex: ui.browseWeek };
+      beginWorkout("start");
+    } else if (action === "browse-week") ui.browseWeek = Number(node.dataset.week);
+    else if (action === "week-next") ui.browseWeek = null;
+    else if (action === "show-guide") ui.showGuide = true;
+    else if (action === "dismiss-guide") {
+      ui.showGuide = false;
+      try {
+        localStorage.setItem("training-log-hint-plan", "1");
+      } catch {
+      }
     } else if (action === "open-day") {
       const day = Number(node.dataset.day);
       ui.openDay = ui.openDay === day ? null : day;
@@ -7024,7 +7193,7 @@
       draft.durationSec = Math.max(60, Math.round((end.getTime() - Date.parse(draft.startedAt)) / 1e3));
       for (const ex of draft.exercises) ex.sets = ex.sets.filter((set) => set.done || set.skipped);
       ui.summary = {
-        title: dayTitle(draft.dayName),
+        title: dayHeading(draft.dayName, draft.dayIndex),
         durationSec: draft.durationSec,
         volume,
         prs: hits.map((pr) => ({ name: nameOf(pr.exerciseId), detail: `${prLabel(pr.kind)} \xB7 ${fmt(pr.weightKg)} kg \xD7 ${pr.reps}` }))
@@ -7034,6 +7203,7 @@
       state = advanceCursor(state);
       ui.logging = false;
       ui.sheet = null;
+      ui.browseWeek = null;
       ui.noteEx = null;
       restEnds = 0;
     } else if (action === "close-summary") ui.summary = null;
