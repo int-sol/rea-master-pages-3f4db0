@@ -1,4 +1,4 @@
-const CACHE = "training-log-v7";
+const CACHE = "training-log-v8";
 const ASSETS = [
   "./",
   "./index.html",
@@ -6,9 +6,6 @@ const ASSETS = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
-  "./vendor/body.js",
-  "./assets/figure-male.bin",
-  "./assets/figure-female.bin",
 ];
 
 self.addEventListener("install", (event) => {
