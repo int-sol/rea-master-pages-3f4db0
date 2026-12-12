@@ -2,270 +2,118 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
-  <title>Training plan generator</title>
+  <meta name="theme-color" content="#100e0c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Training log</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <style>
     :root {
-      --ink: #1c1915;
-      --muted: #5c564c;
-      --line: #e4dccf;
-      --paper: #f6f1e8;
-      --card: #fffdf8;
-      --accent: #9a3412;
-      --accent-ink: #fff7ed;
-      --good: #3f6212;
-      --warn: #9a3412;
+      --bg: #100e0c;
+      --card: #1c1a17;
+      --ink: #f6f1e8;
+      --muted: #b7ad9f;
+      --line: #3a342c;
+      --accent: #e08a4f;
+      --accent-ink: #1a100a;
+      --good: #c5e1a5;
+      --bad: #e7a394;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); }
     body {
-      font: 16px/1.45 "Iowan Old Style", Palatino, Georgia, serif;
-      color: var(--ink);
-      background: var(--paper);
+      font: 16px/1.4 "Iowan Old Style", Palatino, Georgia, serif;
+      padding-bottom: calc(76px + env(safe-area-inset-bottom));
     }
-    header, main { width: min(720px, calc(100% - 28px)); margin: 0 auto; }
-    header { padding: 28px 0 8px; }
-    h1 { font-size: 1.7rem; line-height: 1.15; margin: 0 0 8px; letter-spacing: -0.02em; }
-    h2 { font-size: 1.15rem; margin: 0 0 10px; }
-    p.lead { margin: 0; color: var(--muted); }
-    form, .card {
+    header.top { padding: calc(14px + env(safe-area-inset-top)) 16px 0; }
+    h1 { font-size: 1.45rem; margin: 0 0 4px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.15rem; margin: 0 0 8px; }
+    h3 { font-size: 1rem; margin: 0 0 6px; }
+    p { margin: 6px 0; }
+    main { padding: 8px 16px 16px; }
+    .muted { color: var(--muted); }
+    .card {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 14px;
-      margin: 14px 0;
+      margin: 12px 0;
     }
-    fieldset { border: 0; margin: 0 0 12px; padding: 0; }
-    legend { font-weight: 700; margin-bottom: 8px; }
-    label { display: block; font-size: 0.92rem; margin: 8px 0 4px; color: var(--muted); }
-    input, select, button, textarea {
-      font: inherit;
-      font-size: 16px;
-      color: var(--ink);
-    }
-    input[type="text"], input[type="number"], select, textarea {
+    label { display: block; color: var(--muted); font-size: 0.86rem; margin: 8px 0 4px; }
+    input, select, textarea, button { font: inherit; color: var(--ink); font-size: 16px; }
+    input, select, textarea {
       width: 100%;
-      padding: 10px 12px;
+      background: #12100e;
       border: 1px solid var(--line);
-      border-radius: 10px;
-      background: #fff;
-    }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .checks { display: flex; flex-wrap: wrap; gap: 8px 14px; }
-    .checks label { margin: 0; color: var(--ink); display: flex; gap: 6px; align-items: center; }
-    .muscles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    button.primary {
-      width: 100%;
-      margin-top: 8px;
-      padding: 14px 16px;
-      border: 0;
       border-radius: 12px;
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-weight: 700;
+      padding: 12px;
     }
-    button.ghost {
-      padding: 10px 12px;
-      border-radius: 10px;
+    textarea { min-height: 72px; }
+    button {
+      min-height: 44px;
+      border-radius: 12px;
       border: 1px solid var(--line);
-      background: #fff;
+      background: #2a261f;
+      color: var(--ink);
+      padding: 10px 12px;
     }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    .weeks { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
-    .weeks button { flex: 0 0 auto; }
-    .weeks button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
-    .day { margin-top: 12px; }
-    .day h3 { margin: 0 0 8px; font-size: 1.05rem; }
-    ol.ex { list-style: none; margin: 0; padding: 0; }
-    ol.ex li {
-      display: grid;
-      grid-template-columns: 1.6rem 1fr;
-      gap: 8px;
-      padding: 10px 0;
-      border-top: 1px solid var(--line);
+    button.primary { background: var(--accent); color: var(--accent-ink); border: 0; font-weight: 700; width: 100%; }
+    button.good { background: #31401f; color: var(--good); }
+    button.on { background: var(--ink); color: #1a1612; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .sets { display: grid; grid-template-columns: 1.4fr 1fr 0.8fr auto; gap: 6px; align-items: end; }
+    .sets input { text-align: center; font-size: 1.2rem; padding: 12px 4px; }
+    .checks { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+    .checks label { color: var(--ink); display: flex; gap: 6px; align-items: center; margin: 0; }
+    .checks input[type="checkbox"], .machine input[type="checkbox"] { width: 22px; height: 22px; flex: none; }
+    .machine { display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .machine p { margin: 2px 0; }
+    .machine input[type="number"] { width: 96px; }
+    ul { margin: 6px 0 12px; padding-left: 1.1rem; }
+    nav.tabs {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: #181612; border-top: 1px solid var(--line);
+      padding-bottom: env(safe-area-inset-bottom);
+      z-index: 5;
     }
-    .idx { color: var(--muted); }
-    .name { font-weight: 700; }
-    .meta { color: var(--muted); font-size: 0.92rem; }
-    .badge {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: #ffedd5;
-      color: var(--accent);
-      font-size: 0.78rem;
-      font-weight: 700;
+    nav.tabs a {
+      color: var(--muted); text-decoration: none; text-align: center;
+      padding: 10px 2px 8px; font-size: 0.72rem; min-height: 52px;
     }
-    .warn { color: var(--warn); margin: 6px 0; }
-    .extra { color: var(--muted); font-size: 0.95rem; }
+    nav.tabs a.on { color: var(--accent); font-weight: 700; }
+    .banner { background: #3a2a18; color: #f6d7b0; border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
+    .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .cal button { min-height: 40px; padding: 4px; }
+    .cal button.has { border-color: var(--accent); }
+    .bar { height: 8px; background: #2a261f; border-radius: 99px; overflow: hidden; }
+    .bar span { display: block; height: 100%; background: var(--accent); }
+    svg.chart { width: 100%; height: 160px; display: block; }
+    .pr { color: var(--good); font-weight: 700; font-size: 0.8rem; }
+    .timer {
+      position: sticky; bottom: calc(64px + env(safe-area-inset-bottom));
+      background: #2a2118; border: 1px solid var(--accent); border-radius: 16px;
+      padding: 12px; text-align: center; margin-top: 12px;
+    }
+    .timer strong { font-size: 2.4rem; letter-spacing: 0.04em; }
     .hidden { display: none; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .chips button { border-radius: 999px; }
-    #results:empty { display: none; }
-    @media (max-width: 560px) {
-      .grid, .muscles { grid-template-columns: 1fr; }
-      header, main { width: min(720px, calc(100% - 20px)); }
-    }
+    @media (max-width: 420px) { .grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Training plan generator</h1>
-    <p class="lead">A deterministic mesocycle and a single workout. Same inputs and seed, same plan. Nothing here calls an outside service.</p>
-  </header>
-  <main>
-    <form id="form">
-      <fieldset>
-        <legend>What to build</legend>
-        <div class="checks">
-          <label><input type="radio" name="mode" value="plan" checked> Full plan</label>
-          <label><input type="radio" name="mode" value="workout"> Single workout</label>
-        </div>
-      </fieldset>
-
-      <div class="grid">
-        <div>
-          <label for="gender">Gender</label>
-          <select id="gender">
-            <option value="male">Male</option>
-            <option value="female">Female</option>
-            <option value="other">Other (sent as male)</option>
-          </select>
-        </div>
-        <div>
-          <label for="experience">Experience</label>
-          <select id="experience">
-            <option>beginner</option>
-            <option>intermediate</option>
-            <option selected>advanced</option>
-            <option>pro</option>
-            <option>elite</option>
-          </select>
-        </div>
-        <div>
-          <label for="goal">Goal</label>
-          <select id="goal">
-            <option value="hypertrophy">Muscle gain</option>
-            <option value="strength">Maximum strength</option>
-            <option value="endurance">Strength endurance</option>
-          </select>
-        </div>
-        <div>
-          <label for="sessionDuration">Session length</label>
-          <select id="sessionDuration">
-            <option value="short">Short</option>
-            <option value="medium" selected>Medium</option>
-            <option value="long">Long</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="plan-only">
-        <div class="grid">
-          <div>
-            <label for="frequency">Days per week</label>
-            <select id="frequency">
-              <option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option>
-            </select>
-          </div>
-          <div>
-            <label for="split">Split</label>
-            <select id="split">
-              <option value="auto">Automatic</option>
-              <option value="full-body">Full body</option>
-              <option value="upper-lower">Upper / lower</option>
-              <option value="push-pull">Push / pull</option>
-              <option value="push-pull-legs">Push / pull / legs</option>
-              <option value="push-pull-legs-upper-lower">PPL + upper / lower</option>
-            </select>
-          </div>
-          <div>
-            <label for="planDuration">Plan length</label>
-            <select id="planDuration">
-              <option value="1">Unlimited (1 week template)</option>
-              <option value="4">4 weeks</option>
-              <option value="5" selected>5 weeks</option>
-              <option value="6">6 weeks</option>
-              <option value="7">7 weeks</option>
-            </select>
-          </div>
-          <div>
-            <label for="model">Periodisation model</label>
-            <select id="model">
-              <option value="linear-volume">Linear volume</option>
-              <option value="dup">Daily undulating</option>
-              <option value="block">Block (strength, 6+ weeks)</option>
-            </select>
-          </div>
-        </div>
-        <div class="checks">
-          <label><input id="deload" type="checkbox"> Deload after the plan</label>
-          <label><input id="trackRir" type="checkbox" checked> Track RIR</label>
-          <label><input id="setPeriodisation" type="checkbox" checked> Periodise sets</label>
-          <label><input id="rirPeriodisation" type="checkbox"> Periodise RIR</label>
-        </div>
-        <label>Muscle priority</label>
-        <div id="muscles" class="muscles"></div>
-      </div>
-
-      <div id="workout-only" class="hidden">
-        <p class="extra">A single workout uses the default weekly frequency for the experience level when it looks up session length.</p>
-        <label for="focusPath">Session focus</label>
-        <select id="focusPath"></select>
-        <div class="checks">
-          <label><input id="wdeload" type="checkbox"> Deload session</label>
-          <label><input id="wtrackRir" type="checkbox" checked> Track RIR</label>
-        </div>
-      </div>
-
-      <fieldset>
-        <legend>Gym</legend>
-        <div class="checks" id="presets">
-          <label><input type="radio" name="gym" value="full" checked> Full gym</label>
-          <label><input type="radio" name="gym" value="home"> Home (dumbbells, bench, EZ bar, pull-up bar)</label>
-          <label><input type="radio" name="gym" value="custom"> Custom equipment</label>
-        </div>
-        <div id="equipment" class="checks hidden"></div>
-        <label for="exclude">Exclude an exercise</label>
-        <input id="exclude" type="text" placeholder="Search by name, then tap a result" autocomplete="off">
-        <div id="exclude-hits" class="chips"></div>
-        <div id="excluded" class="chips"></div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Optional blocks</legend>
-        <div class="checks">
-          <label><input id="cond" type="checkbox"> Conditioning</label>
-          <label><input id="mob" type="checkbox"> Mobility</label>
-          <label><input id="neuro" type="checkbox"> Neuromotor</label>
-        </div>
-        <div class="grid">
-          <div>
-            <label for="cardioGoal">Cardio goal</label>
-            <select id="cardioGoal">
-              <option value="health">Health (150 min)</option>
-              <option value="performance">Performance</option>
-              <option value="none">None</option>
-            </select>
-          </div>
-          <div>
-            <label for="tight">Tight areas</label>
-            <input id="tight" type="text" placeholder="hams, chest">
-          </div>
-          <div>
-            <label for="seed">Seed (blank = hash of the inputs)</label>
-            <input id="seed" type="number" inputmode="numeric" placeholder="optional">
-          </div>
-        </div>
-      </fieldset>
-
-      <button class="primary" type="submit">Generate</button>
-    </form>
-
-    <section id="results"></section>
-  </main>
+  <header class="top"><h1 id="title">Training</h1><p class="muted" id="sub"></p></header>
+  <main id="app"></main>
+  <nav class="tabs" id="nav">
+    <a href="#plan">Plan</a>
+    <a href="#today">Today</a>
+    <a href="#history">History</a>
+    <a href="#progress">Progress</a>
+    <a href="#settings">Settings</a>
+  </nav>
   <script>
 "use strict";
 (() => {
@@ -1101,16 +949,6 @@
     strength: [4, 10],
     endurance: [12, 20]
   };
-  var DE_PLAN_NAMES = {
-    Ganzk\u00F6rper: "fullBody",
-    "OK-UK": "upperLower",
-    "Push-Pull": "pushPull",
-    "Push-Pull-Legs": "pushPullLegs",
-    "Ganzk\xF6rper Hybrid": "fullBodyHybrid",
-    "OK-UK Hybrid": "upperLowerHybrid",
-    "Push-Pull-Legs Hybrid": "pushPullLegsHybrid",
-    "PPL-OK-UK": "pplUpperLower"
-  };
   var DE_DAY_NAMES = {
     Ganzk\u00F6rper: "fullBody",
     Oberk\u00F6rper: "upper",
@@ -1121,56 +959,6 @@
     Push: "push",
     Pull: "pull",
     Legs: "legs"
-  };
-  var SESSION_PATH_KEYS = [
-    "fullBody__balanced",
-    "fullBody__upperFocus__balanced",
-    "fullBody__upperFocus__pushFocus__balanced",
-    "fullBody__upperFocus__pushFocus__chestFocus",
-    "fullBody__upperFocus__pushFocus__frontDeltsFocus",
-    "fullBody__upperFocus__pullFocus__balanced",
-    "fullBody__upperFocus__pullFocus__latsFocus",
-    "fullBody__upperFocus__pullFocus__upperBackFocus",
-    "fullBody__lowerFocus__balanced",
-    "fullBody__lowerFocus__quadsFocus",
-    "fullBody__lowerFocus__hamsFocus",
-    "fullBody__lowerFocus__glutesFocus",
-    "upper__balanced",
-    "upper__push__balanced",
-    "upper__push__chestFocus",
-    "upper__push__frontDeltsFocus",
-    "upper__pull__balanced",
-    "upper__pull__latsFocus",
-    "upper__pull__upperBackFocus",
-    "lower__balanced",
-    "lower__quadsFocus",
-    "lower__hamsFocus",
-    "lower__glutesFocus"
-  ];
-  var TEMPLATE_DISPLAY_NAMES = {
-    fullBody__balanced: "Full Body",
-    fullBody__upperFocus__balanced: "Full Body \xB7 Upper",
-    fullBody__upperFocus__pushFocus__balanced: "Full Body \xB7 Push",
-    fullBody__upperFocus__pushFocus__chestFocus: "Full Body \xB7 Chest",
-    fullBody__upperFocus__pushFocus__frontDeltsFocus: "Full Body \xB7 Front Delts",
-    fullBody__upperFocus__pullFocus__balanced: "Full Body \xB7 Pull",
-    fullBody__upperFocus__pullFocus__latsFocus: "Full Body \xB7 Lats",
-    fullBody__upperFocus__pullFocus__upperBackFocus: "Full Body \xB7 Upper Back",
-    fullBody__lowerFocus__balanced: "Full Body \xB7 Lower",
-    fullBody__lowerFocus__quadsFocus: "Full Body \xB7 Quads",
-    fullBody__lowerFocus__hamsFocus: "Full Body \xB7 Hamstrings",
-    fullBody__lowerFocus__glutesFocus: "Full Body \xB7 Glutes",
-    upper__balanced: "Upper",
-    upper__push__balanced: "Push",
-    upper__push__chestFocus: "Push \xB7 Chest",
-    upper__push__frontDeltsFocus: "Push \xB7 Front Delts",
-    upper__pull__balanced: "Pull",
-    upper__pull__latsFocus: "Pull \xB7 Lats",
-    upper__pull__upperBackFocus: "Pull \xB7 Upper Back",
-    lower__balanced: "Lower",
-    lower__quadsFocus: "Lower \xB7 Quads",
-    lower__hamsFocus: "Lower \xB7 Hamstrings",
-    lower__glutesFocus: "Lower \xB7 Glutes"
   };
   var MOBILITY_CATALOGUE = [
     { id: "mob-01", name: "Leg swings (front/back, side)", targets: ["hip flexors", "hams", "adductors"], type: "dynamic", dose: "10/side each" },
@@ -1218,18 +1006,2333 @@
       (e) => e.generatorEligible && e.evalTier !== "power" && exerciseAvailable(e, set)
     ).map((e) => e.id);
   }
-  function fullGymIds() {
-    return EXERCISES.filter((e) => e.generatorEligible && e.evalTier !== "power").map((e) => e.id);
+  function allEquipmentTokens() {
+    const tokens = /* @__PURE__ */ new Set(["bodyweight"]);
+    for (const ex of EXERCISES) {
+      if (ex.equipment) tokens.add(ex.equipment);
+      for (const alt of ex.equipmentAlternatives) for (const token of alt) tokens.add(token);
+    }
+    return [...tokens].sort();
+  }
+
+  // data/bangbae-gym.json
+  var bangbae_gym_default = [
+    {
+      index: 1,
+      name: "Iso-Lateral Shoulder Press",
+      brand: "Hammer Strength",
+      series: "",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-311",
+          name: "Shoulder Press"
+        },
+        {
+          id: "exercise-312",
+          name: "Shoulder Press with Close Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: "plate-loaded shoulder press"
+    },
+    {
+      index: 2,
+      name: "Seated Calf Raise",
+      brand: "Hammer Strength",
+      series: "",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-454",
+          name: "Seated Calf Raises"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 3,
+      name: "Assist Dip Chin",
+      brand: "Life Fitness",
+      series: "Signature Series",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-53",
+          name: "Assisted Chest Dips"
+        },
+        {
+          id: "exercise-94",
+          name: "Assisted Dips"
+        },
+        {
+          id: "exercise-162",
+          name: "Assisted Pull-Ups with Close Overhand Grip"
+        },
+        {
+          id: "exercise-163",
+          name: "Assisted Pull-Ups with Close Neutral Grip"
+        },
+        {
+          id: "exercise-164",
+          name: "Assisted Chin-Ups"
+        },
+        {
+          id: "exercise-165",
+          name: "Assisted Pull-Ups with Wide Grip"
+        },
+        {
+          id: "exercise-166",
+          name: "Assisted Pull-Ups with Wide Neutral Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: "assisted pull-up/dip machine; not a free pull-up bar"
+    },
+    {
+      index: 4,
+      name: "Ab Crunch Bench",
+      brand: "Life Fitness",
+      series: "Signature Series",
+      count: 1,
+      type: "free-weight",
+      korean_type: "\uD504\uB9AC\uC6E8\uC774\uD2B8",
+      equipment_ids: [],
+      exercise_matches: [],
+      mapping_confidence: "medium",
+      note: "ab bench; exercises.json has no dedicated ab-bench id, so ab-bench crunch/sit-up exercises are not mapped"
+    },
+    {
+      index: 5,
+      name: "Adjustable Decline / Abdominal Bench",
+      brand: "Life Fitness",
+      series: "Signature Series",
+      count: 1,
+      type: "free-weight",
+      korean_type: "\uD504\uB9AC\uC6E8\uC774\uD2B8",
+      equipment_ids: [
+        "decline-bench"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-221",
+          name: "Decline Crunches"
+        },
+        {
+          id: "exercise-222",
+          name: "Decline Sit-Ups"
+        },
+        {
+          id: "exercise-47",
+          name: "Decline Reverse Crunches"
+        },
+        {
+          id: "exercise-331",
+          name: "Decline Side Crunches"
+        }
+      ],
+      mapping_confidence: "high",
+      note: "decline bench for ab work"
+    },
+    {
+      index: 6,
+      name: "Bicep Curl",
+      brand: "Life Fitness",
+      series: "Signature Series",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-72",
+          name: "Curls"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 7,
+      name: "Calf Extension",
+      brand: "Life Fitness",
+      series: "Signature Series",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-458",
+          name: "Standing Calf Raises"
+        }
+      ],
+      mapping_confidence: "medium",
+      note: "Life Fitness calf extension is a standing/seated calf machine; mapped to machine standing calf raises"
+    },
+    {
+      index: 8,
+      name: "Chest Press",
+      brand: "Life Fitness",
+      series: "Signature Series",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "chest-press"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-54",
+          name: "Chest Press"
+        },
+        {
+          id: "exercise-55",
+          name: "Chest Press with Close Grip"
+        },
+        {
+          id: "exercise-56",
+          name: "Chest Press with Wide Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 9,
+      name: "Fly",
+      brand: "Life Fitness",
+      series: "Signature Series",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "butterfly"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-61",
+          name: "Butterfly with Close Grip"
+        },
+        {
+          id: "exercise-110",
+          name: "Butterfly with Wide Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 10,
+      name: "Hip Abduction",
+      brand: "Life Fitness",
+      series: "Signature Series",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-4",
+          name: "Hip Abduction"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 11,
+      name: "Hip Adduction",
+      brand: "Life Fitness",
+      series: "Signature Series",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-7",
+          name: "Hip Adduction"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 12,
+      name: "Leg Extension",
+      brand: "Life Fitness",
+      series: "Signature Series",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "leg-extension"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-50",
+          name: "Leg Extensions"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 13,
+      name: "Shoulder Press",
+      brand: "Life Fitness",
+      series: "Signature Series",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-311",
+          name: "Shoulder Press"
+        },
+        {
+          id: "exercise-312",
+          name: "Shoulder Press with Close Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 14,
+      name: "Triceps Press",
+      brand: "Life Fitness",
+      series: "Signature Series",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-389",
+          name: "Triceps Pushdowns"
+        }
+      ],
+      mapping_confidence: "medium",
+      note: "seated triceps machine; closest match is machine triceps pushdown"
+    },
+    {
+      index: 15,
+      name: "High Row",
+      brand: "Life Fitness",
+      series: "Signature Series",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-257",
+          name: "Chest-Supported High Rows with Overhand Grip"
+        },
+        {
+          id: "exercise-258",
+          name: "Chest-Supported High Rows with Reverse Grip"
+        },
+        {
+          id: "exercise-259",
+          name: "Chest-Supported High Rows with Neutral Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 16,
+      name: "Row",
+      brand: "Life Fitness",
+      series: "Signature Series",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-252",
+          name: "Chest-Supported Rows with Close Grip"
+        },
+        {
+          id: "exercise-253",
+          name: "Chest-Supported Rows with Reverse Grip"
+        },
+        {
+          id: "exercise-254",
+          name: "Chest-Supported Rows with Wide Grip"
+        },
+        {
+          id: "exercise-255",
+          name: "Chest-Supported Rows Wide Neutral Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 17,
+      name: "Front Lat Pulldown",
+      brand: "Life Fitness",
+      series: "Signature Series",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines",
+        "lat-pulldown"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-184",
+          name: "Lat Pulldowns with Wide Overhand Grip"
+        },
+        {
+          id: "exercise-186",
+          name: "Lat Pulldowns with Wide Neutral Grip"
+        },
+        {
+          id: "exercise-187",
+          name: "Lat Pulldowns with Wide Reverse Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: "plate-loaded lat pulldown"
+    },
+    {
+      index: 18,
+      name: "Abdominal",
+      brand: "Life Fitness",
+      series: "Signature Series",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-35",
+          name: "Crunch Machine"
+        },
+        {
+          id: "exercise-36",
+          name: "Double Crunch Machine"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 19,
+      name: "Smith machine",
+      brand: "TechnoGym",
+      series: "",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "smith-machine"
+      ],
+      exercise_matches: [],
+      mapping_confidence: "high",
+      note: "all smith-machine exercises (40 primary)"
+    },
+    {
+      index: 20,
+      name: "Chest Press",
+      brand: "TechnoGym",
+      series: "Pure",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "chest-press"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-54",
+          name: "Chest Press"
+        },
+        {
+          id: "exercise-55",
+          name: "Chest Press with Close Grip"
+        },
+        {
+          id: "exercise-56",
+          name: "Chest Press with Wide Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 21,
+      name: "Incline Chest Press",
+      brand: "TechnoGym",
+      series: "Pure",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-285",
+          name: "Incline Chest Press"
+        },
+        {
+          id: "exercise-299",
+          name: "Incline Chest Press with Close Grip"
+        },
+        {
+          id: "exercise-300",
+          name: "Incline Chest Press with Wide Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 22,
+      name: "Pulldown",
+      brand: "TechnoGym",
+      series: "Pure",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines",
+        "lat-pulldown"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-184",
+          name: "Lat Pulldowns with Wide Overhand Grip"
+        },
+        {
+          id: "exercise-186",
+          name: "Lat Pulldowns with Wide Neutral Grip"
+        },
+        {
+          id: "exercise-187",
+          name: "Lat Pulldowns with Wide Reverse Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: "plate-loaded pulldown"
+    },
+    {
+      index: 23,
+      name: "Shoulder Press",
+      brand: "TechnoGym",
+      series: "Pure",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-311",
+          name: "Shoulder Press"
+        },
+        {
+          id: "exercise-312",
+          name: "Shoulder Press with Close Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 24,
+      name: "Wide Chest Press",
+      brand: "TechnoGym",
+      series: "Pure",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "chest-press"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-56",
+          name: "Chest Press with Wide Grip"
+        },
+        {
+          id: "exercise-54",
+          name: "Chest Press"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 25,
+      name: "Seated Dip",
+      brand: "Nautilus",
+      series: "XPLOAD",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-94",
+          name: "Assisted Dips"
+        },
+        {
+          id: "exercise-53",
+          name: "Assisted Chest Dips"
+        }
+      ],
+      mapping_confidence: "low",
+      note: "plate-loaded seated dip; exercises.json has no dedicated machine-dip id, nearest are assisted dips"
+    },
+    {
+      index: 26,
+      name: "Advanced Chest 5226",
+      brand: "Cybex",
+      series: "",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "chest-press"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-219",
+          name: "Decline Chest Press"
+        },
+        {
+          id: "exercise-54",
+          name: "Chest Press"
+        }
+      ],
+      mapping_confidence: "medium",
+      note: "Cybex plate-loaded decline/advanced chest press"
+    },
+    {
+      index: 27,
+      name: "Hack Squat",
+      brand: "Star trac",
+      series: "",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines",
+        "leg-press"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-136",
+          name: "Hack Squats"
+        },
+        {
+          id: "exercise-371",
+          name: "Sumo Hack Squats"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 28,
+      name: "Lat Pulldown",
+      brand: "USP",
+      series: "Leverage",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines",
+        "lat-pulldown"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-184",
+          name: "Lat Pulldowns with Wide Overhand Grip"
+        },
+        {
+          id: "exercise-186",
+          name: "Lat Pulldowns with Wide Neutral Grip"
+        },
+        {
+          id: "exercise-187",
+          name: "Lat Pulldowns with Wide Reverse Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 29,
+      name: "Chest Press",
+      brand: "USP",
+      series: "Leverage",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "chest-press"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-54",
+          name: "Chest Press"
+        },
+        {
+          id: "exercise-55",
+          name: "Chest Press with Close Grip"
+        },
+        {
+          id: "exercise-56",
+          name: "Chest Press with Wide Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 30,
+      name: "Incline Chest Press",
+      brand: "USP",
+      series: "Leverage",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-285",
+          name: "Incline Chest Press"
+        },
+        {
+          id: "exercise-299",
+          name: "Incline Chest Press with Close Grip"
+        },
+        {
+          id: "exercise-300",
+          name: "Incline Chest Press with Wide Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 31,
+      name: "Bicep Curl",
+      brand: "USP",
+      series: "Leverage",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-72",
+          name: "Curls"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 32,
+      name: "Shoulder Press",
+      brand: "USP",
+      series: "Leverage",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-311",
+          name: "Shoulder Press"
+        },
+        {
+          id: "exercise-312",
+          name: "Shoulder Press with Close Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 33,
+      name: "Low Row",
+      brand: "USP",
+      series: "Leverage",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-260",
+          name: "Chest-Supported Low Rows with Overhand Grip"
+        },
+        {
+          id: "exercise-261",
+          name: "Chest-Supported Low Rows with Neutral Grip"
+        },
+        {
+          id: "exercise-262",
+          name: "Chest-Supported Low Rows with Reverse Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 34,
+      name: "T-Bar-Row",
+      brand: "USP",
+      series: "Leverage",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-383",
+          name: "Chest-Supported T-Bar Rows with Wide Grip"
+        },
+        {
+          id: "exercise-384",
+          name: "Chest-Supported T-Bar Rows with Wide Neutral Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 35,
+      name: "Half Rack with Weightlifting Platform",
+      brand: "USP",
+      series: "",
+      count: 5,
+      type: "free-weight",
+      korean_type: "\uD504\uB9AC\uC6E8\uC774\uD2B8",
+      equipment_ids: [
+        "squat-rack",
+        "barbell"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-169",
+          name: "Squats"
+        },
+        {
+          id: "exercise-197",
+          name: "Low Bar Squats"
+        },
+        {
+          id: "exercise-127",
+          name: "Front Squats"
+        },
+        {
+          id: "exercise-176",
+          name: "Deadlifts"
+        },
+        {
+          id: "exercise-28",
+          name: "Bench Press (with bench)"
+        },
+        {
+          id: "exercise-307",
+          name: "Standing Shoulder Press"
+        }
+      ],
+      mapping_confidence: "high",
+      note: "implies barbells and plates; pull-up bar on the rack not visible in the listing"
+    },
+    {
+      index: 36,
+      name: "Angled Linear Leg Press",
+      brand: "Hoist",
+      series: "ROC-IT Plate Loaded",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "leg-press"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-48",
+          name: "Leg Press"
+        },
+        {
+          id: "exercise-367",
+          name: "Sumo Leg Press"
+        },
+        {
+          id: "exercise-452",
+          name: "Calf Raises on Leg Press"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 37,
+      name: "Chest Press",
+      brand: "Hoist",
+      series: "ROC-IT Selectorized",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "chest-press"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-54",
+          name: "Chest Press"
+        },
+        {
+          id: "exercise-55",
+          name: "Chest Press with Close Grip"
+        },
+        {
+          id: "exercise-56",
+          name: "Chest Press with Wide Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 38,
+      name: "Chin/Dip Assist",
+      brand: "Hoist",
+      series: "ROC-IT Selectorized",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-53",
+          name: "Assisted Chest Dips"
+        },
+        {
+          id: "exercise-94",
+          name: "Assisted Dips"
+        },
+        {
+          id: "exercise-162",
+          name: "Assisted Pull-Ups with Close Overhand Grip"
+        },
+        {
+          id: "exercise-164",
+          name: "Assisted Chin-Ups"
+        },
+        {
+          id: "exercise-165",
+          name: "Assisted Pull-Ups with Wide Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: "assisted pull-up/dip machine; not a free pull-up bar"
+    },
+    {
+      index: 39,
+      name: "Leg Extension",
+      brand: "Hoist",
+      series: "ROC-IT Selectorized",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "leg-extension"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-50",
+          name: "Leg Extensions"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 40,
+      name: "Leg Press",
+      brand: "Hoist",
+      series: "ROC-IT Selectorized",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "leg-press"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-48",
+          name: "Leg Press"
+        },
+        {
+          id: "exercise-367",
+          name: "Sumo Leg Press"
+        },
+        {
+          id: "exercise-452",
+          name: "Calf Raises on Leg Press"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 41,
+      name: "Shoulder Press",
+      brand: "Hoist",
+      series: "ROC-IT Selectorized",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-311",
+          name: "Shoulder Press"
+        },
+        {
+          id: "exercise-312",
+          name: "Shoulder Press with Close Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 42,
+      name: "Inner/Outer Thigh",
+      brand: "Hoist",
+      series: "HD Dual Series",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-4",
+          name: "Hip Abduction"
+        },
+        {
+          id: "exercise-7",
+          name: "Hip Adduction"
+        }
+      ],
+      mapping_confidence: "high",
+      note: "dual abduction/adduction machine"
+    },
+    {
+      index: 43,
+      name: "Lat Pulldown",
+      brand: "Hoist",
+      series: "ROC-IT Plate Loaded",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines",
+        "lat-pulldown"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-184",
+          name: "Lat Pulldowns with Wide Overhand Grip"
+        },
+        {
+          id: "exercise-186",
+          name: "Lat Pulldowns with Wide Neutral Grip"
+        },
+        {
+          id: "exercise-187",
+          name: "Lat Pulldowns with Wide Reverse Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 44,
+      name: "Preacher Curl _ Triceps Extension",
+      brand: "Hoist",
+      series: "HD",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-227",
+          name: "Preacher Curls"
+        }
+      ],
+      mapping_confidence: "medium",
+      note: "dual preacher curl / triceps extension machine; no machine triceps-extension id, machine preacher curl is the closest"
+    },
+    {
+      index: 45,
+      name: "Pec Fly_Rear Delt",
+      brand: "Hoist",
+      series: "HD",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "butterfly",
+        "reverse-butterfly"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-61",
+          name: "Butterfly with Close Grip"
+        },
+        {
+          id: "exercise-110",
+          name: "Butterfly with Wide Grip"
+        },
+        {
+          id: "exercise-62",
+          name: "Reverse Butterfly with Close Grip"
+        },
+        {
+          id: "exercise-239",
+          name: "Reverse Butterfly with Wide Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: "dual pec deck / rear delt machine"
+    },
+    {
+      index: 46,
+      name: "Seated Leg Curl",
+      brand: "Hoist",
+      series: "ROC-IT",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "leg-curl"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-44",
+          name: "Seated Leg Curls"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 47,
+      name: "Rotary Torso",
+      brand: "Hoist",
+      series: "ROC-IT",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-396",
+          name: "Twister"
+        }
+      ],
+      mapping_confidence: "medium",
+      note: ""
+    },
+    {
+      index: 48,
+      name: "Functional Trainer",
+      brand: "Hoist",
+      series: "M17",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "cable",
+        "crossover-cable"
+      ],
+      exercise_matches: [],
+      mapping_confidence: "high",
+      note: "dual adjustable cable station, listed as pin machine; covers cable and crossover-cable exercises"
+    },
+    {
+      index: 49,
+      name: "Smith Machine",
+      brand: "Hoist",
+      series: "CF",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "smith-machine"
+      ],
+      exercise_matches: [],
+      mapping_confidence: "high",
+      note: "all smith-machine exercises"
+    },
+    {
+      index: 50,
+      name: "Olympic Incline Bench",
+      brand: "Hoist",
+      series: "",
+      count: 1,
+      type: "free-weight",
+      korean_type: "\uD504\uB9AC\uC6E8\uC774\uD2B8",
+      equipment_ids: [
+        "incline-bench-press-rack",
+        "adjustable-bench"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-283",
+          name: "Incline Bench Press"
+        },
+        {
+          id: "exercise-295",
+          name: "Incline Bench Press with Close Grip"
+        },
+        {
+          id: "exercise-297",
+          name: "Incline Bench Press with Wide Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: "incline bench with uprights; needs barbell (from half racks)"
+    },
+    {
+      index: 51,
+      name: "Olympic Flat Bench",
+      brand: "Hoist",
+      series: "",
+      count: 2,
+      type: "free-weight",
+      korean_type: "\uD504\uB9AC\uC6E8\uC774\uD2B8",
+      equipment_ids: [
+        "flat-bench",
+        "bench-press-rack"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-28",
+          name: "Bench Press"
+        },
+        {
+          id: "exercise-31",
+          name: "Bench Press with Close Grip"
+        },
+        {
+          id: "exercise-33",
+          name: "Bench Press with Wide Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: "flat bench with uprights; needs barbell"
+    },
+    {
+      index: 52,
+      name: "Pec Fly Rear Delt G7-S22",
+      brand: "Matrix",
+      series: "Ultra",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "butterfly",
+        "reverse-butterfly"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-61",
+          name: "Butterfly with Close Grip"
+        },
+        {
+          id: "exercise-110",
+          name: "Butterfly with Wide Grip"
+        },
+        {
+          id: "exercise-62",
+          name: "Reverse Butterfly with Close Grip"
+        },
+        {
+          id: "exercise-239",
+          name: "Reverse Butterfly with Wide Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 53,
+      name: "T600XE",
+      brand: "Matrix",
+      series: "",
+      count: 18,
+      type: "cardio",
+      korean_type: "\uC720\uC0B0\uC18C",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-597",
+          name: "Running on Treadmill"
+        },
+        {
+          id: "exercise-598",
+          name: "Walking on Treadmill"
+        }
+      ],
+      mapping_confidence: "high",
+      note: "Matrix treadmill"
+    },
+    {
+      index: 54,
+      name: "Climbmill C3x",
+      brand: "Matrix",
+      series: "",
+      count: 5,
+      type: "cardio",
+      korean_type: "\uC720\uC0B0\uC18C",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-600",
+          name: "Stairmaster"
+        }
+      ],
+      mapping_confidence: "high",
+      note: "stair climber"
+    },
+    {
+      index: 55,
+      name: "Pec Dec Fly with Reverse",
+      brand: "NEWTECH",
+      series: "Advance",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "butterfly",
+        "reverse-butterfly"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-61",
+          name: "Butterfly with Close Grip"
+        },
+        {
+          id: "exercise-110",
+          name: "Butterfly with Wide Grip"
+        },
+        {
+          id: "exercise-62",
+          name: "Reverse Butterfly with Close Grip"
+        },
+        {
+          id: "exercise-239",
+          name: "Reverse Butterfly with Wide Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 56,
+      name: "Leg Curl",
+      brand: "NEWTECH",
+      series: "Advance",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "leg-curl"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-43",
+          name: "Lying Leg Curls"
+        }
+      ],
+      mapping_confidence: "medium",
+      note: "thumbnail suggests prone/lying leg curl"
+    },
+    {
+      index: 57,
+      name: "Low Pully",
+      brand: "NEWTECH",
+      series: "Advance",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "cable",
+        "row-cable"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-251",
+          name: "Rows with Close Grip"
+        },
+        {
+          id: "exercise-256",
+          name: "Rows with Reverse Grip"
+        },
+        {
+          id: "exercise-263",
+          name: "Rows with Wide Grip"
+        },
+        {
+          id: "exercise-264",
+          name: "Rows with Wide Neutral Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: "seated low row / low pulley, listed as pin machine"
+    },
+    {
+      index: 58,
+      name: "Lat Pulldown (High Fully)",
+      brand: "NEWTECH",
+      series: "Advance",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "lat-pulldown",
+        "cable"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-180",
+          name: "Lat Pulldowns with Close Overhand Grip"
+        },
+        {
+          id: "exercise-181",
+          name: "Lat Pulldowns with Close Neutral Grip"
+        },
+        {
+          id: "exercise-182",
+          name: "Lat Pulldowns with Reverse Grip"
+        },
+        {
+          id: "exercise-183",
+          name: "Lat Pulldowns with Wide Overhand Grip"
+        },
+        {
+          id: "exercise-185",
+          name: "Lat Pulldowns with Wide Neutral Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: "cable lat pulldown"
+    },
+    {
+      index: 59,
+      name: "Kneeling Leg Curl",
+      brand: "NEWTECH",
+      series: "M-TORTURE LINE",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "leg-curl",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-43",
+          name: "Lying Leg Curls"
+        }
+      ],
+      mapping_confidence: "medium",
+      note: "no kneeling leg curl in exercises.json; nearest is lying leg curls"
+    },
+    {
+      index: 60,
+      name: "Platinum V4(Hip thrust)",
+      brand: "BootyBuilder",
+      series: "",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-143",
+          name: "Hip Thrusts"
+        }
+      ],
+      mapping_confidence: "medium",
+      note: "hip thrust machine; exercises.json has no machine hip-thrust id (only barbell/dumbbell/smith/leg-extension hip thrusts)"
+    },
+    {
+      index: 61,
+      name: "Standing Abductor",
+      brand: "BootyBuilder",
+      series: "",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-5",
+          name: "Hip Abduction on Multi Hip Machine"
+        }
+      ],
+      mapping_confidence: "medium",
+      note: ""
+    },
+    {
+      index: 62,
+      name: "Standing Hip Thrust",
+      brand: "BootyBuilder",
+      series: "",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-149",
+          name: "Standing Hip Thrusts with Rope"
+        }
+      ],
+      mapping_confidence: "low",
+      note: "standing hip thrust machine; only cable standing hip thrust exists in exercises.json"
+    },
+    {
+      index: 63,
+      name: "DX3U",
+      brand: "DRAX",
+      series: "",
+      count: 2,
+      type: "cardio",
+      korean_type: "\uC720\uC0B0\uC18C",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-595",
+          name: "Cycling on Stationary Bike"
+        }
+      ],
+      mapping_confidence: "high",
+      note: "upright bike"
+    },
+    {
+      index: 64,
+      name: "DX3R",
+      brand: "DRAX",
+      series: "",
+      count: 2,
+      type: "cardio",
+      korean_type: "\uC720\uC0B0\uC18C",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-595",
+          name: "Cycling on Stationary Bike"
+        }
+      ],
+      mapping_confidence: "high",
+      note: "recumbent bike"
+    },
+    {
+      index: 65,
+      name: "V-Squat",
+      brand: "Focus",
+      series: "",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-422",
+          name: "V-Squats"
+        },
+        {
+          id: "exercise-381",
+          name: "Sumo V-Squats"
+        },
+        {
+          id: "exercise-242",
+          name: "Reverse V-Squats"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 66,
+      name: "Squat",
+      brand: "Free Motion",
+      series: "",
+      count: 1,
+      type: "selectorized",
+      korean_type: "\uD540 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-170",
+          name: "Squats"
+        }
+      ],
+      mapping_confidence: "low",
+      note: "Free Motion squat machine; could be a cable squat (Free Motion makes cable machines)"
+    },
+    {
+      index: 67,
+      name: "Seated Abduction",
+      brand: "Gymboxx",
+      series: "",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-4",
+          name: "Hip Abduction"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 68,
+      name: "Biangular Lat Pulldown",
+      brand: "Magnum",
+      series: "",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines",
+        "lat-pulldown"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-184",
+          name: "Lat Pulldowns with Wide Overhand Grip"
+        },
+        {
+          id: "exercise-186",
+          name: "Lat Pulldowns with Wide Neutral Grip"
+        },
+        {
+          id: "exercise-187",
+          name: "Lat Pulldowns with Wide Reverse Grip"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    },
+    {
+      index: 69,
+      name: "6-Stack Multi-Station",
+      brand: "Precor",
+      series: "Icarian",
+      count: 1,
+      type: "cable",
+      korean_type: "\uCF00\uC774\uBE14 \uBA38\uC2E0",
+      equipment_ids: [
+        "cable",
+        "crossover-cable",
+        "lat-pulldown",
+        "row-cable"
+      ],
+      exercise_matches: [],
+      mapping_confidence: "high",
+      note: "multi-station cable jungle gym"
+    },
+    {
+      index: 70,
+      name: "Squat Machine",
+      brand: "Precor",
+      series: "Discovery Series",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "all-other-machines"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-136",
+          name: "Hack Squats"
+        },
+        {
+          id: "exercise-422",
+          name: "V-Squats"
+        }
+      ],
+      mapping_confidence: "low",
+      note: "plate-loaded squat machine; nearest hack squat / V-squat"
+    },
+    {
+      index: 71,
+      name: "Angled Leg Press",
+      brand: "Precor",
+      series: "Discovery Series",
+      count: 1,
+      type: "plate",
+      korean_type: "\uD50C\uB808\uC774\uD2B8 \uBA38\uC2E0",
+      equipment_ids: [
+        "machine",
+        "leg-press"
+      ],
+      exercise_matches: [
+        {
+          id: "exercise-48",
+          name: "Leg Press"
+        },
+        {
+          id: "exercise-367",
+          name: "Sumo Leg Press"
+        },
+        {
+          id: "exercise-452",
+          name: "Calf Raises on Leg Press"
+        }
+      ],
+      mapping_confidence: "high",
+      note: ""
+    }
+  ];
+
+  // src/progression.ts
+  var DEFAULT_PLATES = {
+    barKg: 20,
+    barbellStepKg: 2.5,
+    dumbbellStepKg: 2,
+    machineStepKg: 5
+  };
+  function loadKind(equipment) {
+    if (equipment === "dumbbells" || equipment === "kettlebells") return "dumbbell";
+    if (equipment === "barbell" || equipment === "ez-bar" || equipment === "trap-bar" || equipment === "smith-machine") return "barbell";
+    if (equipment === "machine") return "machine";
+    if (equipment === "bodyweight") return "bodyweight";
+    return "other";
+  }
+  function repsToFailure(reps, rir) {
+    return Math.max(1, reps + Math.max(0, rir));
+  }
+  function epley(weightKg, repsToFail) {
+    return weightKg * (1 + repsToFail / 30);
+  }
+  function brzycki(weightKg, repsToFail) {
+    if (repsToFail >= 37) return epley(weightKg, repsToFail);
+    return weightKg * (36 / (37 - repsToFail));
+  }
+  function e1rm(weightKg, reps, rir) {
+    if (!(weightKg > 0) || !(reps > 0)) return 0;
+    const rtf = repsToFailure(reps, rir);
+    return (epley(weightKg, rtf) + brzycki(weightKg, rtf)) / 2;
+  }
+  function loadFactor(repsToFail) {
+    const ep = 1 + repsToFail / 30;
+    const br = repsToFail >= 37 ? ep : 36 / (37 - repsToFail);
+    return (ep + br) / 2;
+  }
+  function weightForE1rm(targetE1rm, reps, rir) {
+    const factor = loadFactor(repsToFailure(reps, rir));
+    if (!(targetE1rm > 0) || factor <= 0) return 0;
+    return targetE1rm / factor;
+  }
+  function e1rmSpread(values) {
+    const xs = values.filter((n) => n > 0);
+    if (xs.length < 2) return 0;
+    const mean = xs.reduce((a, b) => a + b, 0) / xs.length;
+    if (mean <= 0) return 0;
+    return (Math.max(...xs) - Math.min(...xs)) / mean;
+  }
+  function firstSetGrowth(spread, sets, deload) {
+    if (deload) return 0;
+    return Math.max(-0.5, 0.0238 - 0.65 * spread + 3e-3 * sets);
+  }
+  function workingSets(sets) {
+    return sets.filter((s) => !s.skipped && !s.warmup && s.done !== false && s.reps > 0 && s.weightKg > 0);
+  }
+  function sessionEstimate(sets) {
+    const estimates = workingSets(sets).map((s) => e1rm(s.weightKg, s.reps, s.rir));
+    if (!estimates.length) return { e1rm: 0, spread: 0, hardSets: 0 };
+    const mean = estimates.reduce((a, b) => a + b, 0) / estimates.length;
+    return { e1rm: mean, spread: e1rmSpread(estimates), hardSets: estimates.length };
+  }
+  function roundKg(n) {
+    return Math.round(n * 1e3) / 1e3;
+  }
+  function snapToStep(value, step, min = 0) {
+    if (!(step > 0)) return roundKg(Math.max(min, value));
+    return roundKg(Math.max(min, Math.round(value / step) * step));
+  }
+  function snapUpToStep(value, step, min = 0) {
+    if (!(step > 0)) return roundKg(Math.max(min, value));
+    return roundKg(Math.max(min, Math.ceil((value - 1e-9) / step) * step));
+  }
+  function nearestDumbbell(target, values) {
+    let best = values[0];
+    let bestDist = Infinity;
+    for (const value of values) {
+      const dist = Math.abs(value - target);
+      if (dist < bestDist - 1e-9 || Math.abs(dist - bestDist) <= 1e-9 && value > best) {
+        best = value;
+        bestDist = dist;
+      }
+    }
+    return best;
+  }
+  function ceilDumbbell(target, values) {
+    const sorted = [...values].sort((a, b) => a - b);
+    for (const value of sorted) if (value + 1e-9 >= target) return value;
+    return sorted[sorted.length - 1];
+  }
+  function snapLoad(target, kind, gym) {
+    if (kind === "bodyweight") {
+      if (target < gym.barbellStepKg / 2) return 0;
+      return snapToStep(target, gym.barbellStepKg, 0);
+    }
+    if (kind === "dumbbell") {
+      if (gym.dumbbellsKg?.length) return nearestDumbbell(target, gym.dumbbellsKg);
+      return snapToStep(target, gym.dumbbellStepKg, gym.dumbbellStepKg);
+    }
+    if (kind === "barbell") {
+      const { barKg, barbellStepKg } = gym;
+      if (target <= barKg) return barKg;
+      return roundKg(barKg + Math.round((target - barKg) / barbellStepKg) * barbellStepKg);
+    }
+    const step = kind === "machine" ? gym.machineStepKg : gym.machineStepKg;
+    return snapToStep(target, step, step);
+  }
+  function snapLoadUp(target, kind, gym) {
+    if (kind === "bodyweight") return snapUpToStep(Math.max(0, target), gym.barbellStepKg, 0);
+    if (kind === "dumbbell") {
+      if (gym.dumbbellsKg?.length) return ceilDumbbell(target, gym.dumbbellsKg);
+      return snapUpToStep(target, gym.dumbbellStepKg, gym.dumbbellStepKg);
+    }
+    if (kind === "barbell") {
+      if (target <= gym.barKg) return gym.barKg;
+      return roundKg(gym.barKg + Math.ceil((target - gym.barKg - 1e-9) / gym.barbellStepKg) * gym.barbellStepKg);
+    }
+    return snapUpToStep(target, gym.machineStepKg, gym.machineStepKg);
+  }
+  function rirCapWeight(targetE1rm, reps, planRir, kind, gym) {
+    const raw = weightForE1rm(targetE1rm, reps, planRir + 1);
+    return snapLoadUp(raw, kind, gym);
+  }
+  function suggestLoad(args) {
+    const rir = args.targetRir;
+    const repsTarget = Math.max(1, Math.round(args.targetReps));
+    let best = null;
+    for (let reps = 1; reps <= 40; reps++) {
+      const ideal = weightForE1rm(args.targetE1rm, reps, rir);
+      let weight = snapLoad(ideal, args.kind, args.gym);
+      const floor = rirCapWeight(args.targetE1rm, reps, rir, args.kind, args.gym);
+      if (weight + 1e-6 < floor) weight = floor;
+      const achieved = e1rm(weight, reps, rir);
+      const eErr = Math.abs(achieved - args.targetE1rm) / Math.max(1, args.targetE1rm);
+      const rErr = Math.abs(reps - repsTarget);
+      const score = eErr + 0.02 * rErr;
+      const closer = !best || score < best.score - 1e-9 || Math.abs(score - best.score) <= 1e-9 && rErr < Math.abs(best.reps - repsTarget);
+      if (closer) best = { score, reps, weight };
+    }
+    return { weightKg: best?.weight ?? 0, reps: best?.reps ?? repsTarget, rir };
+  }
+  function suggestFirstSet(args) {
+    const summary = sessionEstimate(args.history);
+    if (!(summary.e1rm > 0)) return null;
+    const g = firstSetGrowth(summary.spread, summary.hardSets, args.deload);
+    return suggestLoad({
+      targetE1rm: summary.e1rm * (1 + g),
+      targetReps: args.planReps,
+      targetRir: args.deload ? 5 : args.planRir,
+      kind: args.kind,
+      gym: args.gym
+    });
+  }
+  function suggestLaterSet(args) {
+    const shown = e1rm(args.previous.weightKg, args.previous.reps, args.previous.rir);
+    if (!(shown > 0)) return null;
+    return suggestLoad({
+      targetE1rm: shown,
+      targetReps: args.planReps,
+      targetRir: args.deload ? 5 : args.planRir,
+      kind: args.kind,
+      gym: args.gym
+    });
+  }
+  function deloadWorkingSets(plannedSets) {
+    return Math.max(1, Math.round(plannedSets * 0.5));
+  }
+  function warmupLoads(workingKg, count, kind, gym) {
+    const schemes = {
+      1: [{ reps: 8, pct: 0.5 }],
+      2: [
+        { reps: 9, pct: 0.35 },
+        { reps: 7, pct: 0.65 }
+      ],
+      3: [
+        { reps: 10, pct: 0.25 },
+        { reps: 8, pct: 0.5 },
+        { reps: 6, pct: 0.75 }
+      ]
+    };
+    return (schemes[count] ?? schemes[3]).map((step) => ({
+      reps: step.reps,
+      pct: step.pct,
+      weightKg: snapLoad(workingKg * step.pct, kind, gym)
+    }));
+  }
+  function restSecondsForCategory(category) {
+    if (category === "category-1") return 180;
+    if (category === "category-2") return 120;
+    if (category === "category-3") return 90;
+    return 60;
+  }
+
+  // src/gym.ts
+  var OPTIONAL_EQUIPMENT = [
+    "ez-bar",
+    "kettlebells",
+    "trap-bar",
+    "dip-bars",
+    "preacher-curl-bench",
+    "captains-chair",
+    "roman-chair",
+    "resistance-bands",
+    "trx",
+    "ab-wheel",
+    "exercise-ball",
+    "battle-ropes",
+    "sled"
+  ];
+  var CATALOG = bangbae_gym_default;
+  function defaultDumbbellRack() {
+    const out = [];
+    for (let kg = 1; kg <= 10; kg++) out.push(kg);
+    for (let tenths = 125; tenths <= 800; tenths += 25) out.push(tenths / 10);
+    return out;
+  }
+  function parseDumbbellList(text) {
+    const nums = text.split(/[^0-9.]+/).map(Number).filter((n) => Number.isFinite(n) && n > 0 && n <= 200);
+    const uniq = [...new Set(nums.map((n) => Math.round(n * 1e3) / 1e3))];
+    uniq.sort((a, b) => a - b);
+    return uniq;
+  }
+  function formatDumbbellList(values) {
+    return values.join(", ");
+  }
+  function userAddedFreeWeights() {
+    return [
+      {
+        index: 1001,
+        name: "Dumbbells up to 80 kg",
+        brand: "",
+        series: "",
+        count: defaultDumbbellRack().length,
+        type: "free-weight",
+        equipmentIds: ["dumbbells"],
+        exerciseMatches: [],
+        mappingConfidence: "user",
+        enabled: true,
+        userAdded: true,
+        note: "1\u201310 kg in 1 kg steps, then 12.5\u201380 kg in 2.5 kg steps"
+      },
+      {
+        index: 1002,
+        name: "Pull-up bar",
+        brand: "",
+        series: "",
+        count: 1,
+        type: "free-weight",
+        equipmentIds: ["pull-up-bar"],
+        exerciseMatches: [],
+        mappingConfidence: "user",
+        enabled: true,
+        userAdded: true
+      }
+    ];
+  }
+  function bangbaeMachines() {
+    const catalog = CATALOG.map((m) => ({
+      index: m.index,
+      name: m.name,
+      brand: m.brand,
+      series: m.series,
+      count: m.count,
+      type: m.type,
+      equipmentIds: [...m.equipment_ids],
+      exerciseMatches: m.exercise_matches.map((e) => ({ id: e.id, name: e.name })),
+      mappingConfidence: m.mapping_confidence,
+      enabled: true,
+      stackStepKg: m.type === "selectorized" ? 5 : void 0,
+      note: m.note || void 0
+    }));
+    return [...catalog, ...userAddedFreeWeights()];
+  }
+  function defaultOptional() {
+    const flags = { dumbbells: true, "pull-up-bar": true };
+    for (const id of OPTIONAL_EQUIPMENT) flags[id] = false;
+    return flags;
+  }
+  function composeEquipment(machines, optional = {}) {
+    const ids = /* @__PURE__ */ new Set(["bodyweight"]);
+    for (const machine of machines) {
+      if (!machine.enabled) continue;
+      for (const id of machine.equipmentIds) if (id) ids.add(id);
+    }
+    for (const [token, on] of Object.entries(optional)) {
+      if (on) ids.add(token);
+      else ids.delete(token);
+    }
+    ids.add("bodyweight");
+    return [...ids].sort();
+  }
+  function bangbaeGymProfile() {
+    const machines = bangbaeMachines();
+    const optional = defaultOptional();
+    return {
+      id: "my-gym",
+      name: "My gym",
+      branch: "Bangbae",
+      equipment: composeEquipment(machines, optional),
+      machines,
+      optional,
+      dumbbellsKg: defaultDumbbellRack(),
+      platesKg: [1.25, 2.5, 5, 10, 15, 20, 25],
+      cardioOrder: ["exercise-595", "exercise-598", "exercise-600"],
+      barKg: 20,
+      barbellStepKg: 2.5,
+      dumbbellStepKg: 2.5,
+      machineStepKg: 5
+    };
+  }
+  function exerciseBonus(machines) {
+    const best = /* @__PURE__ */ new Map();
+    for (const machine of machines) {
+      if (!machine.enabled || machine.userAdded) continue;
+      const bonus = machine.mappingConfidence === "high" ? 0.4 : machine.mappingConfidence === "medium" ? 0.2 : 0;
+      if (!bonus) continue;
+      for (const match of machine.exerciseMatches) {
+        best.set(match.id, Math.max(best.get(match.id) ?? 0, bonus));
+      }
+    }
+    return Object.fromEntries(best);
+  }
+  function machineLabel(machine) {
+    return [machine.brand, machine.series, machine.name].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+  }
+  function confidenceRank(machine) {
+    return machine.mappingConfidence === "high" ? 0 : machine.mappingConfidence === "medium" ? 1 : 2;
+  }
+  function matchedMachines(exerciseId, machines) {
+    const hits = machines.filter(
+      (machine) => machine.enabled && !machine.userAdded && (machine.mappingConfidence === "high" || machine.mappingConfidence === "medium") && machine.exerciseMatches.some((match) => match.id === exerciseId)
+    );
+    hits.sort((a, b) => confidenceRank(a) - confidenceRank(b) || b.count - a.count || a.index - b.index);
+    return hits;
+  }
+  function machineHint(exerciseId, machines) {
+    const hits = matchedMachines(exerciseId, machines);
+    if (!hits.length) return null;
+    const best = hits[0];
+    const tied = hits.filter((machine) => confidenceRank(machine) === confidenceRank(best) && machine.count === best.count).slice(0, 2);
+    return tied.map(machineLabel).join(" \xB7 ");
+  }
+  function platesForExercise(exerciseId, gym) {
+    const equipment = EXERCISE_BY_ID.get(exerciseId)?.equipment ?? "other";
+    if (loadKind(equipment) !== "machine") return gym;
+    const machine = matchedMachines(exerciseId, gym.machines ?? [])[0];
+    if (!machine) return gym;
+    if (machine.type === "selectorized") return { ...gym, machineStepKg: machine.stackStepKg ?? gym.machineStepKg };
+    if (machine.type === "plate") return { ...gym, machineStepKg: gym.barbellStepKg };
+    return gym;
+  }
+
+  // src/store.ts
+  function defaultGyms() {
+    const plates = { ...DEFAULT_PLATES };
+    return [
+      { id: "full", name: "Full gym", equipment: allEquipmentTokens(), ...plates },
+      { id: "home", name: "Home gym", equipment: [...HOME_GYM_EQUIPMENT], ...plates, dumbbellStepKg: 2 },
+      bangbaeGymProfile()
+    ];
+  }
+  function emptyState() {
+    return {
+      schemaVersion: 1,
+      plans: [],
+      activePlanId: null,
+      cursor: null,
+      sessions: [],
+      draft: null,
+      gyms: defaultGyms(),
+      activeGymId: "my-gym",
+      bodyweight: [],
+      settings: { lastExportAt: null, unit: "kg" }
+    };
+  }
+  function asRecord(value) {
+    return value && typeof value === "object" ? value : {};
+  }
+  function migrate0to1(raw) {
+    const base = emptyState();
+    if (Array.isArray(raw.plans)) base.plans = raw.plans;
+    if (Array.isArray(raw.sessions)) base.sessions = raw.sessions;
+    if (Array.isArray(raw.bodyweight)) base.bodyweight = raw.bodyweight;
+    if (typeof raw.activePlanId === "string") base.activePlanId = raw.activePlanId;
+    if (raw.cursor && typeof raw.cursor === "object") base.cursor = raw.cursor;
+    if (raw.draft && typeof raw.draft === "object") base.draft = raw.draft;
+    return base;
+  }
+  function ensureGyms(state2) {
+    const gyms = state2.gyms.map((gym) => gym.id === "my-gym" && !gym.machines?.length ? bangbaeGymProfile() : gym);
+    for (const gym of defaultGyms()) {
+      if (!gyms.some((g) => g.id === gym.id)) gyms.push(gym.id === "my-gym" ? bangbaeGymProfile() : gym);
+    }
+    const active = gyms.some((g) => g.id === state2.activeGymId) ? state2.activeGymId : "my-gym";
+    return { ...state2, gyms, activeGymId: active, schemaVersion: 1, settings: { unit: "kg", lastExportAt: state2.settings?.lastExportAt ?? null } };
+  }
+  function migrate(raw) {
+    const obj = asRecord(raw);
+    const version = typeof obj.schemaVersion === "number" ? obj.schemaVersion : 0;
+    if (version >= 1 && Array.isArray(obj.gyms)) return ensureGyms(obj);
+    return ensureGyms(migrate0to1(obj));
+  }
+  function exportBackup(state2, exportedAt) {
+    return { schemaVersion: 1, exportedAt, app: { ...state2, settings: { ...state2.settings, lastExportAt: exportedAt } } };
+  }
+  function importBackup(raw) {
+    const obj = asRecord(raw);
+    if (obj.app && typeof obj.app === "object") return migrate(obj.app);
+    return migrate(raw);
+  }
+  function backupDue(lastExportAt, nowMs, hasData2) {
+    if (!hasData2) return false;
+    if (!lastExportAt) return true;
+    const then = Date.parse(lastExportAt);
+    if (!Number.isFinite(then)) return true;
+    return nowMs - then > 14 * 24 * 60 * 60 * 1e3;
+  }
+  function replaceMyGymEquipment(state2, equipment) {
+    return {
+      ...state2,
+      gyms: state2.gyms.map((g) => g.id === "my-gym" ? { ...g, equipment: [...equipment] } : g)
+    };
+  }
+
+  // demo/db.ts
+  var LS_KEY = "training-log-v1";
+  var DB_NAME = "training-log";
+  function openDb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains("kv")) req.result.createObjectStore("kv");
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  function idbGet(db) {
+    return new Promise((resolve, reject) => {
+      const req = db.transaction("kv", "readonly").objectStore("kv").get("state");
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  function idbSet(db, value) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction("kv", "readwrite");
+      tx.objectStore("kv").put(value, "state");
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+  async function loadApp() {
+    try {
+      const raw = await idbGet(await openDb());
+      if (raw) return migrate(raw);
+    } catch {
+    }
+    try {
+      const text = localStorage.getItem(LS_KEY);
+      if (text) return migrate(JSON.parse(text));
+    } catch {
+    }
+    return migrate({});
+  }
+  async function saveApp(state2) {
+    const copy = JSON.parse(JSON.stringify(state2));
+    try {
+      await idbSet(await openDb(), copy);
+    } catch {
+    }
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify(copy));
+    } catch {
+    }
   }
 
   // src/rng.ts
   function fnv1a32(text) {
-    let h = 2166136261;
+    let h2 = 2166136261;
     for (let i = 0; i < text.length; i++) {
-      h ^= text.charCodeAt(i);
-      h = Math.imul(h, 16777619);
+      h2 ^= text.charCodeAt(i);
+      h2 = Math.imul(h2, 16777619);
     }
-    return h >>> 0;
+    return h2 >>> 0;
   }
   function mulberry32(seed) {
     let a = seed >>> 0;
@@ -1374,6 +3477,19 @@
     return sec;
   }
 
+  // src/client.ts
+  function deriveDeload(weeks, trackRir) {
+    const avgSets = weeks.reduce((a, w) => a + w.sets, 0) / Math.max(1, weeks.length);
+    const repWeeks = weeks.filter((w) => w.reps !== void 0);
+    const avgReps = repWeeks.reduce((a, w) => a + (w.reps ?? 0), 0) / Math.max(1, repWeeks.length);
+    const out = {
+      sets: Math.max(1, Math.round(avgSets * 0.5))
+    };
+    if (repWeeks.length) out.reps = Math.round(avgReps * 1);
+    if (trackRir) out.rir = 5;
+    return out;
+  }
+
   // src/extensions.ts
   var LOWERISH = /* @__PURE__ */ new Set(["fb-l", "lower", "legs"]);
   var PREFERRED_CARDIO = [
@@ -1465,11 +3581,19 @@
     const targetDiff = diffTarget(norm.experience);
     const available = EXERCISES.filter((e) => e.category === "cardio" && exerciseAvailable(e, equipment));
     available.sort((a, b) => {
+      const preferred = preferEasy ? norm.x?.preferredCardioIds ?? [] : [];
       const score = (id, diff) => {
         let s = -Math.abs((diff ?? 50) - targetDiff);
-        const pref = PREFERRED_CARDIO.indexOf(id);
-        if (preferEasy && pref >= 0) s += 80 - pref;
-        if (preferEasy && HARD_CARDIO.has(id)) s -= 40;
+        if (preferred.length) {
+          const idx = preferred.indexOf(id);
+          if (idx >= 0) s += 200 - idx;
+          else s -= 30;
+          if (HARD_CARDIO.has(id) && idx < 0) s -= 40;
+        } else {
+          const pref = PREFERRED_CARDIO.indexOf(id);
+          if (preferEasy && pref >= 0) s += 80 - pref;
+          if (preferEasy && HARD_CARDIO.has(id)) s -= 40;
+        }
         return s;
       };
       return score(b.id, b.difficulty) - score(a.id, a.difficulty) || a.id.localeCompare(b.id);
@@ -1487,7 +3611,7 @@
       if (lowerDays.has(next)) return null;
       return index;
     };
-    for (let h = 0; h < hiit; h++) {
+    for (let h2 = 0; h2 < hiit; h2++) {
       let dayIndex = null;
       for (let i = days.length - 1; i >= 0; i--) {
         const candidate = safeHiitDay(i);
@@ -1498,7 +3622,7 @@
       }
       sessions.push({
         dayIndex,
-        exerciseId: h % 2 === 0 ? fallback : second,
+        exerciseId: h2 % 2 === 0 ? fallback : second,
         durationMin: 20,
         intensity: "vigorous",
         intervals: { workSec: 60, restSec: 60, rounds: 10 }
@@ -1764,11 +3888,11 @@
       rirPeriodisation = false;
     }
     const ids = Array.isArray(input.availableExercises) ? input.availableExercises.map((x2) => String(x2)) : [];
-    const priorities2 = {};
+    const priorities = {};
     if (kind === "plan") {
       for (const m of TPG_MUSCLES) {
         const v = asInt(input[m]);
-        if (v === 3 || v === 1) priorities2[m] = v;
+        if (v === 3 || v === 1) priorities[m] = v;
       }
     }
     const explicit = asInt(input.seed);
@@ -1787,7 +3911,7 @@
       setPeriodisation,
       rirPeriodisation,
       poolIds: ids,
-      priorities: priorities2,
+      priorities,
       seed,
       x,
       raw: input,
@@ -1900,14 +4024,6 @@
     }
     return normalise(rawTemplate(gender, experience, logical, warnings));
   }
-  function averageFb(gender, experience, warnings) {
-    const a = rawTemplate(gender, experience, "fb-u", warnings);
-    const b = rawTemplate(gender, experience, "fb-l", warnings);
-    const keys = /* @__PURE__ */ new Set([...Object.keys(a), ...Object.keys(b)]);
-    const out = {};
-    for (const k of keys) out[k] = ((a[k] ?? 0) + (b[k] ?? 0)) / 2;
-    return normalise(out);
-  }
   function altFb(n, femaleFirst) {
     const out = [];
     for (let i = 0; i < n; i++) {
@@ -2007,31 +4123,6 @@
       return (n % 2 === 0 ? primary[f] : secondary[f]) ?? "Ganzk\xF6rper";
     });
   }
-  function workoutLogical(path) {
-    const leaf = path.map((p) => p).reverse().find((p) => p.endsWith("Focus") && p !== "upperFocus" && p !== "lowerFocus" && p !== "pushFocus" && p !== "pullFocus");
-    const leafMuscle = leaf === "chestFocus" ? "chest" : leaf === "frontDeltsFocus" ? "front-delts" : leaf === "latsFocus" ? "lats" : leaf === "upperBackFocus" ? "upper-back" : leaf === "quadsFocus" ? "quads" : leaf === "hamsFocus" ? "hams" : leaf === "glutesFocus" ? "glutes" : void 0;
-    if (path[0] === "fullBody" && path[1] === "balanced") return { logical: "fb-u", leaf: leafMuscle, sharesKind: "avg" };
-    if (path[0] === "fullBody" && path[1] === "lowerFocus") return { logical: "fb-l", leaf: leafMuscle, sharesKind: "fb-l" };
-    if (path[0] === "fullBody") return { logical: "fb-u", leaf: leafMuscle, sharesKind: "fb-u" };
-    if (path[0] === "upper" && path[1] === "push") return { logical: "push", leaf: leafMuscle, sharesKind: "push" };
-    if (path[0] === "upper" && path[1] === "pull") return { logical: "pull", leaf: leafMuscle, sharesKind: "pull" };
-    if (path[0] === "upper") return { logical: "upper", leaf: leafMuscle, sharesKind: "upper" };
-    return { logical: "lower", leaf: leafMuscle, sharesKind: "lower" };
-  }
-  function applyPathModifiers(shares, path) {
-    const out = { ...shares };
-    if (path.includes("pushFocus")) {
-      for (const m of ["chest", "front-delts", "side-delts", "triceps"]) out[m] = (out[m] ?? 0) * 1.5;
-    }
-    if (path.includes("pullFocus")) {
-      for (const m of ["lats", "upper-back", "rear-delts", "biceps", "traps"]) out[m] = (out[m] ?? 0) * 1.5;
-    }
-    for (const seg of path) {
-      const muscle = seg === "chestFocus" ? "chest" : seg === "frontDeltsFocus" ? "front-delts" : seg === "latsFocus" ? "lats" : seg === "upperBackFocus" ? "upper-back" : seg === "quadsFocus" ? "quads" : seg === "hamsFocus" ? "hams" : seg === "glutesFocus" ? "glutes" : "";
-      if (muscle) out[muscle] = (out[muscle] ?? 0) * 1.6;
-    }
-    return normalise(out);
-  }
   function dayCount(days, muscle) {
     return days.filter((d) => d.exercises.some((e) => e.muscle === muscle)).length;
   }
@@ -2060,7 +4151,11 @@
     }
     return parts;
   }
-  function scoreExercise(e, slot, muscle, level, planUsed, rng) {
+  function preferenceBonus(x, id) {
+    const value = x?.preferredExerciseBonus?.[id];
+    return typeof value === "number" && Number.isFinite(value) ? value : 0;
+  }
+  function scoreExercise(e, slot, muscle, level, planUsed, rng, bonus = 0) {
     let s = 10 * tierScore(e.evalTier) + 3 * (1 - e.sortRank / 800);
     if (slot === 0 && LARGE_MUSCLES.has(muscle)) {
       if (e.category === "category-1") s += level === 0 ? 4 : 3;
@@ -2070,10 +4165,11 @@
     if (level === 0 && e.stability != null && e.stability < 50) s -= 3;
     if (e.unilateral) s -= 2;
     if (planUsed.has(e.id)) s += level === 0 ? 3 : level === 1 ? 0.5 : -4;
+    s += bonus;
     s += rng() * 1e-6;
     return s;
   }
-  function pickExercise(pool, muscle, slot, level, dayUsed, planUsed, banned, dayEquipment, rng) {
+  function pickExercise(pool, muscle, slot, level, dayUsed, planUsed, banned, dayEquipment, rng, bonusOf = () => 0) {
     const gather = (useBan) => pool.filter((e) => {
       if (e.muscle !== muscle || !isLiftCat(e.category)) return false;
       if (dayUsed.has(e.id)) return false;
@@ -2089,7 +4185,7 @@
     let best = cands[0];
     let bestS = -Infinity;
     for (const e of cands) {
-      const s = scoreExercise(e, slot, muscle, level, planUsed, rng);
+      const s = scoreExercise(e, slot, muscle, level, planUsed, rng, bonusOf(e.id));
       if (s > bestS || s === bestS && e.id < best.id) {
         best = e;
         bestS = s;
@@ -2197,7 +4293,7 @@
     }
     return n === 0 ? 1 : c / n;
   }
-  function repairCompound(days, pool, level, experience, rng, warnings) {
+  function repairCompound(days, pool, level, experience, rng, warnings, bonusOf = () => 0) {
     const [lo, hi] = COMPOUND_BAND[experience];
     let guard = 0;
     while (guard++ < 30) {
@@ -2222,7 +4318,7 @@
           let best = alts[0];
           let bestS = -Infinity;
           for (const a of alts) {
-            const s = scoreExercise(a, ex.slot, ex.muscle, level, /* @__PURE__ */ new Set(), rng);
+            const s = scoreExercise(a, ex.slot, ex.muscle, level, /* @__PURE__ */ new Set(), rng, bonusOf(a.id));
             if (s > bestS) {
               best = a;
               bestS = s;
@@ -2677,7 +4773,7 @@
     }
     return perDay;
   }
-  function spreadHeavyMuscles(days, pool, rng, level, focus, maxEx, maxSets) {
+  function spreadHeavyMuscles(days, pool, rng, level, focus, maxEx, maxSets, bonusOf = () => 0) {
     const muscles = [...new Set(days.flatMap((d) => d.exercises.map((e) => e.muscle)))].sort();
     for (const muscle of muscles) {
       const eligible = days.map((d, i) => (d.shares[muscle] ?? 0) > 0 ? i : -1).filter((i) => i >= 0);
@@ -2713,7 +4809,7 @@
       }
       const moved = give;
       const dayUsed = new Set(days[dest].exercises.map((e) => e.id));
-      const picked = pickExercise(pool, muscle, 0, level, dayUsed, new Set(days.flatMap((d) => d.exercises.map((e) => e.id))), /* @__PURE__ */ new Set(), /* @__PURE__ */ new Map(), rng);
+      const picked = pickExercise(pool, muscle, 0, level, dayUsed, new Set(days.flatMap((d) => d.exercises.map((e) => e.id))), /* @__PURE__ */ new Set(), /* @__PURE__ */ new Map(), rng, bonusOf);
       if (!picked || !isLiftCat(picked.ex.category)) continue;
       days[dest].exercises.push({
         id: picked.ex.id,
@@ -2758,7 +4854,7 @@
         for (const e of day.exercises) {
           if (e.muscle === muscle) eq.set(`${muscle}:${e.equipment}`, (eq.get(`${muscle}:${e.equipment}`) ?? 0) + 1);
         }
-        const picked = pickExercise(pool, muscle, slot, level, dayUsed, planUsed, /* @__PURE__ */ new Set(), eq, rng);
+        const picked = pickExercise(pool, muscle, slot, level, dayUsed, planUsed, /* @__PURE__ */ new Set(), eq, rng, (id) => preferenceBonus(norm.x, id));
         if (!picked || !isLiftCat(picked.ex.category)) {
           skipped.add(muscle);
           continue;
@@ -2794,6 +4890,7 @@
     }
   }
   function fillDays(specs, names, norm, pri, pool, rng, warnings, leaf) {
+    const bonusOf = (id) => preferenceBonus(norm.x, id);
     const S0 = Math.max(
       4,
       Math.round(sessionTargetMinutes(norm.sessionDuration, norm.experience, norm.frequency) / (norm.experience === "beginner" ? 3.4 : 4.3))
@@ -2884,7 +4981,7 @@
         const k = chooseK(sets, muscle, level, maxSets);
         const parts = splitParts(sets, k, maxSets);
         for (let slot = 0; slot < parts.length; slot++) {
-          const picked = pickExercise(pool, muscle, slot, level, dayUsed, planUsed, banned, dayEquipment, rng);
+          const picked = pickExercise(pool, muscle, slot, level, dayUsed, planUsed, banned, dayEquipment, rng, bonusOf);
           if (!picked || !isLiftCat(picked.ex.category)) continue;
           dayUsed.add(picked.ex.id);
           const eqKey = `${muscle}:${picked.ex.equipment}`;
@@ -2911,7 +5008,7 @@
     trimToMax(days, MAXEX[norm.experience], focus, pri.neglect, maxSets);
     for (const day of days) orderDay(day, focus);
     assignReps(days, norm.goal, norm.gender);
-    repairCompound(days, pool, level, norm.experience, rng, warnings);
+    repairCompound(days, pool, level, norm.experience, rng, warnings, bonusOf);
     for (const day of days) orderDay(day, focus);
     assignReps(days, norm.goal, norm.gender);
     const targetSec = sessionTargetMinutes(norm.sessionDuration, norm.experience, norm.frequency) * 60;
@@ -2921,10 +5018,10 @@
     timeFit(days, norm.experience, norm.goal, focus, pri.neglect, targetSec, maxSets);
     for (const day of days) orderDay(day, focus);
     assignReps(days, norm.goal, norm.gender);
-    repairCompound(days, pool, level, norm.experience, rng, warnings);
+    repairCompound(days, pool, level, norm.experience, rng, warnings, bonusOf);
     for (const day of days) orderDay(day, focus);
     assignReps(days, norm.goal, norm.gender);
-    spreadHeavyMuscles(days, pool, rng, level, focus, MAXEX[norm.experience], maxSets);
+    spreadHeavyMuscles(days, pool, rng, level, focus, MAXEX[norm.experience], maxSets, bonusOf);
     if (leaf) enforceLeaf(days, leaf, maxSets);
     const weekly = /* @__PURE__ */ new Map();
     for (const day of days) for (const e of day.exercises) weekly.set(e.muscle, (weekly.get(e.muscle) ?? 0) + e.sets);
@@ -3067,41 +5164,6 @@
     const plan = emit(namePlan(logicals), days, norm, warnings, coverage);
     return { ok: true, status: 200, plan };
   }
-  function generateWorkout(body) {
-    const input = unwrap(body);
-    const path = Array.isArray(input.days) ? input.days.map((d) => String(d)) : [];
-    const key = path.join("__");
-    if (!SESSION_PATH_KEYS.includes(key)) return { ok: false, status: 422, error: "invalidSessionFocus" };
-    const norm = normalizeCommon(input, "workout");
-    const pool = buildPool(norm.poolIds);
-    const coverage = coverageOf(pool);
-    const missing = missingEssentials(coverage);
-    if (missing.length) return { ok: false, status: 422, error: "insufficientGymEquipment", muscles: missing };
-    if (pool.length < 8) return { ok: false, status: 422, error: "tooFewExercises" };
-    const warnings = [];
-    const info = workoutLogical(path);
-    let shares = info.sharesKind === "avg" ? averageFb(norm.gender, norm.experience, warnings) : sharesFor(norm.gender, norm.experience, info.sharesKind, warnings);
-    shares = applyPathModifiers(shares, path);
-    const pri = prioritiesOf(norm, coverage);
-    if (info.leaf) {
-      pri.focus.add(info.leaf);
-      pri.weight[info.leaf] = Math.max(pri.weight[info.leaf] ?? 1, 1.6);
-    }
-    const specs = [{ logical: info.logical, shares }];
-    const names = nameDays([info.logical]);
-    const rng = mulberry32(norm.seed);
-    const days = fillDays(specs, names, norm, pri, pool, rng, warnings, info.leaf);
-    const name = info.logical === "push" ? "Push-Pull" : info.logical === "pull" ? "Push-Pull" : info.logical === "lower" ? "OK-UK" : info.logical === "upper" ? "OK-UK" : "Ganzk\xF6rper";
-    if (info.logical === "push") days[0].name = "Push";
-    if (info.logical === "pull") days[0].name = "Pull";
-    if (info.logical === "lower") days[0].name = "Unterk\xF6rper";
-    if (info.logical === "upper") days[0].name = "Oberk\xF6rper";
-    if (info.logical === "fb-u" || info.logical === "fb-l") days[0].name = "Ganzk\xF6rper";
-    const plan = emit(name, days, norm, warnings, coverage);
-    plan.planDuration = 1;
-    plan.periodisation = false;
-    return { ok: true, status: 200, plan };
-  }
   function unwrap(body) {
     if (typeof body === "string") return parseGeneratorRequest(body).input;
     if (body && typeof body === "object") {
@@ -3114,8 +5176,191 @@
     return {};
   }
 
+  // src/records.ts
+  function hard(sets) {
+    return workingSets(sets);
+  }
+  function weightKey(kg) {
+    return Math.round(kg * 20) / 20;
+  }
+  function prsInSession(session, earlier) {
+    const prev = /* @__PURE__ */ new Map();
+    for (const past of earlier) {
+      for (const ex of past.exercises) {
+        const slot = prev.get(ex.exerciseId) ?? { weight: 0, e1rm: 0, repsAt: /* @__PURE__ */ new Map() };
+        for (const set of hard(ex.sets)) {
+          slot.weight = Math.max(slot.weight, set.weightKg);
+          slot.e1rm = Math.max(slot.e1rm, e1rm(set.weightKg, set.reps, set.rir));
+          const key = weightKey(set.weightKg);
+          slot.repsAt.set(key, Math.max(slot.repsAt.get(key) ?? 0, set.reps));
+        }
+        prev.set(ex.exerciseId, slot);
+      }
+    }
+    const hits = [];
+    for (const ex of session.exercises) {
+      const prior = prev.get(ex.exerciseId);
+      let heaviest = null;
+      let best = null;
+      const repsAt = /* @__PURE__ */ new Map();
+      for (const set of hard(ex.sets)) {
+        if (!heaviest || set.weightKg > heaviest.weightKg) heaviest = set;
+        const est = e1rm(set.weightKg, set.reps, set.rir);
+        if (!best || est > best.e1rm) best = { set, e1rm: est };
+        const key = weightKey(set.weightKg);
+        const cur = repsAt.get(key);
+        if (!cur || set.reps > cur.reps) repsAt.set(key, set);
+      }
+      if (heaviest && heaviest.weightKg > (prior?.weight ?? 0)) {
+        hits.push({
+          exerciseId: ex.exerciseId,
+          kind: "heaviest",
+          weightKg: heaviest.weightKg,
+          reps: heaviest.reps,
+          e1rm: e1rm(heaviest.weightKg, heaviest.reps, heaviest.rir)
+        });
+      }
+      if (best && best.e1rm > (prior?.e1rm ?? 0) && best.e1rm > 0) {
+        hits.push({
+          exerciseId: ex.exerciseId,
+          kind: "e1rm",
+          weightKg: best.set.weightKg,
+          reps: best.set.reps,
+          e1rm: best.e1rm
+        });
+      }
+      for (const [key, set] of repsAt) {
+        const before = prior?.repsAt.get(key) ?? 0;
+        if (set.reps > before) {
+          hits.push({
+            exerciseId: ex.exerciseId,
+            kind: "reps",
+            weightKg: set.weightKg,
+            reps: set.reps,
+            e1rm: e1rm(set.weightKg, set.reps, set.rir)
+          });
+        }
+      }
+    }
+    return hits;
+  }
+  function exerciseSeries(sessions, exerciseId, from, to) {
+    const byDate = /* @__PURE__ */ new Map();
+    for (const session of sessions) {
+      if (from && session.date < from) continue;
+      if (to && session.date > to) continue;
+      const ex = session.exercises.find((e) => e.exerciseId === exerciseId);
+      if (!ex) continue;
+      const sets = hard(ex.sets);
+      if (!sets.length) continue;
+      const ests = sets.map((s) => e1rm(s.weightKg, s.reps, s.rir));
+      const top = Math.max(...ests);
+      const best = sets[ests.indexOf(top)];
+      const point = {
+        date: session.date,
+        e1rm: top,
+        bestWeightKg: best.weightKg,
+        bestReps: best.reps,
+        volume: sets.reduce((a, s) => a + s.weightKg * s.reps, 0),
+        reps: sets.reduce((a, s) => a + s.reps, 0)
+      };
+      const existing = byDate.get(session.date);
+      if (!existing) byDate.set(session.date, point);
+      else {
+        existing.e1rm = Math.max(existing.e1rm, point.e1rm);
+        if (point.bestWeightKg > existing.bestWeightKg) {
+          existing.bestWeightKg = point.bestWeightKg;
+          existing.bestReps = point.bestReps;
+        }
+        existing.volume += point.volume;
+        existing.reps += point.reps;
+      }
+    }
+    return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+  }
+  function rangeStart(key, today) {
+    if (key === "all") return null;
+    const d = /* @__PURE__ */ new Date(`${today}T12:00:00Z`);
+    if (key === "4w") d.setUTCDate(d.getUTCDate() - 28);
+    if (key === "3m") d.setUTCMonth(d.getUTCMonth() - 3);
+    if (key === "6m") d.setUTCMonth(d.getUTCMonth() - 6);
+    if (key === "1y") d.setUTCFullYear(d.getUTCFullYear() - 1);
+    return d.toISOString().slice(0, 10);
+  }
+  function hardSetsByMuscle(sessions, muscleOf2, from, to) {
+    const out = {};
+    for (const session of sessions) {
+      if (from && session.date < from) continue;
+      if (to && session.date > to) continue;
+      for (const ex of session.exercises) {
+        const n = hard(ex.sets).length;
+        if (!n) continue;
+        const muscle = muscleOf2(ex.exerciseId) || "other";
+        out[muscle] = (out[muscle] ?? 0) + n;
+      }
+    }
+    return out;
+  }
+  function shiftDate(date, days) {
+    const d = /* @__PURE__ */ new Date(`${date}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
+  }
+  function weekKey(date) {
+    const d = /* @__PURE__ */ new Date(`${date}T12:00:00Z`);
+    const day = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - day);
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    const week = Math.ceil(((d.getTime() - yearStart.getTime()) / 864e5 + 1) / 7);
+    return `${d.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
+  }
+  function trainingConsistency(sessions, today) {
+    const days = new Set(sessions.map((s) => s.date));
+    let cursor = days.has(today) ? today : shiftDate(today, -1);
+    let streak = 0;
+    if (days.has(cursor)) {
+      while (days.has(cursor)) {
+        streak += 1;
+        cursor = shiftDate(cursor, -1);
+      }
+    }
+    const thisWeek = weekKey(today);
+    const sessionsThisWeek = sessions.filter((s) => weekKey(s.date) === thisWeek).length;
+    if (!sessions.length) return { streak, sessionsThisWeek, sessionsPerWeek: 0 };
+    const first = sessions.map((s) => s.date).sort()[0];
+    const weeks = /* @__PURE__ */ new Set();
+    for (let d = first; d <= today; d = shiftDate(d, 1)) weeks.add(weekKey(d));
+    return { streak, sessionsThisWeek, sessionsPerWeek: sessions.length / Math.max(1, weeks.size) };
+  }
+  function mondayIndex(year, month) {
+    const sun0 = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+    return (sun0 + 6) % 7;
+  }
+  function daysInMonth(year, month) {
+    return new Date(Date.UTC(year, month, 0)).getUTCDate();
+  }
+  function lastPerformance(sessions, exerciseId) {
+    const ordered = [...sessions].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+    for (const session of ordered) {
+      const ex = session.exercises.find((e) => e.exerciseId === exerciseId);
+      if (ex && hard(ex.sets).length) return { date: session.date, sets: hard(ex.sets) };
+    }
+    return null;
+  }
+
   // demo/main.ts
-  var MUSCLE_LABEL = {
+  var DAY_EN = {
+    fullBody: "Full body",
+    upper: "Upper",
+    lower: "Lower",
+    fullBody2: "Full body",
+    upper2: "Upper",
+    lower2: "Lower",
+    push: "Push",
+    pull: "Pull",
+    legs: "Legs"
+  };
+  var MUSCLE = {
     traps: "Traps",
     "front-delts": "Front delts",
     "side-delts": "Side delts",
@@ -3131,347 +5376,1085 @@
     hams: "Hamstrings",
     calves: "Calves"
   };
-  var EQUIPMENT = [
-    "barbell",
-    "dumbbells",
-    "ez-bar",
-    "kettlebells",
-    "trap-bar",
-    "cable",
-    "crossover-cable",
-    "pull-up-bar",
-    "dip-bars",
-    "flat-bench",
-    "adjustable-bench",
-    "squat-rack",
-    "bench-press-rack",
-    "smith-machine",
-    "resistance-bands",
-    "bodyweight",
-    "all-other-machines"
-  ];
-  var excluded = /* @__PURE__ */ new Set();
-  function el(id) {
-    const node = document.getElementById(id);
-    if (!node) throw new Error(id);
+  var state;
+  var pending = null;
+  var flash = "";
+  var restEnds = 0;
+  var ui = {
+    logging: false,
+    swap: -1,
+    adding: false,
+    range: "3m",
+    metric: "e1rm",
+    exerciseId: "",
+    editId: "",
+    year: (/* @__PURE__ */ new Date()).getFullYear(),
+    month: (/* @__PURE__ */ new Date()).getMonth() + 1,
+    pickedDate: ""
+  };
+  function uid() {
+    return crypto.randomUUID?.() ?? `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  }
+  function todayISO() {
+    const d = /* @__PURE__ */ new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  function fmt(n) {
+    if (!Number.isFinite(n)) return "0";
+    const r = Math.round(n * 1e3) / 1e3;
+    return String(r);
+  }
+  function nameOf(id) {
+    return EXERCISE_BY_ID.get(id)?.name ?? MOBILITY_CATALOGUE.find((m) => m.id === id)?.name ?? id;
+  }
+  function hintFor(id) {
+    const machines = activeGym().machines;
+    if (!machines) return "";
+    return machineHint(id, machines) ?? "";
+  }
+  function muscleOf(id) {
+    return EXERCISE_BY_ID.get(id)?.muscle ?? "";
+  }
+  function activePlan() {
+    return state.plans.find((p) => p.id === state.activePlanId) ?? null;
+  }
+  function activeGym() {
+    return state.gyms.find((g) => g.id === state.activeGymId) ?? state.gyms[0];
+  }
+  function tab() {
+    const h2 = location.hash.replace("#", "");
+    return h2 === "plan" || h2 === "today" || h2 === "history" || h2 === "progress" || h2 === "settings" ? h2 : "today";
+  }
+  function h(tag, attrs = {}, ...kids) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    for (const kid of kids) if (kid != null) node.append(kid instanceof Node ? kid : document.createTextNode(kid));
     return node;
   }
-  function muscleFields() {
-    const host = el("muscles");
+  function finished() {
+    return state.sessions.filter((s) => s.finishedAt);
+  }
+  function hasData() {
+    return state.sessions.length > 0 || state.plans.length > 0 || state.bodyweight.length > 0;
+  }
+  function isDeload(plan, week) {
+    return Boolean(plan.deload) && plan.planDuration !== 1 && week === plan.planDuration;
+  }
+  function weekCount(plan) {
+    if (plan.planDuration === 1 && !plan.deload) return 1;
+    return plan.planDuration + (plan.deload ? 1 : 0);
+  }
+  function weekLabel(plan, week) {
+    if (isDeload(plan, week)) return "Deload week";
+    if (plan.planDuration === 1) return "Week 1";
+    return `Week ${week + 1} of ${plan.planDuration}`;
+  }
+  function dayTitle(name) {
+    const key = DE_DAY_NAMES[name];
+    return DAY_EN[key] ?? name;
+  }
+  function targetOf(plan, exerciseIndex, dayIndex, week) {
+    const ex = plan.days[dayIndex].exercises[exerciseIndex];
+    if (isDeload(plan, week)) {
+      const d = deriveDeload(ex.weeks, plan.trackRir);
+      return { sets: d.sets, reps: d.reps ?? ex.weeks[0]?.reps ?? 8, rir: plan.trackRir ? 5 : 2, deload: true };
+    }
+    const w = ex.weeks[Math.min(week, ex.weeks.length - 1)] ?? ex.weeks[0];
+    return { sets: w.sets, reps: w.reps ?? 8, rir: w.rir ?? 2, deload: false };
+  }
+  function buildDraft(saved, week, day) {
+    const plan = saved.plan;
+    const deload = isDeload(plan, week);
+    const gym = activeGym();
+    const dayPlan = plan.days[day];
+    const exercises = dayPlan.exercises.map((ex, index) => {
+      const target = targetOf(plan, index, day, week);
+      const setsN = deload ? deloadWorkingSets(ex.weeks[Math.min(week, ex.weeks.length - 1)]?.sets ?? target.sets) : target.sets;
+      const rec = EXERCISE_BY_ID.get(ex.exerciseId);
+      const history = lastPerformance(finished(), ex.exerciseId);
+      const suggestion = suggestFirstSet({
+        history: history?.sets ?? [],
+        planReps: target.reps,
+        planRir: target.rir,
+        deload,
+        kind: loadKind(rec?.equipment ?? "other"),
+        gym: platesForExercise(ex.exerciseId, gym)
+      });
+      return {
+        exerciseId: ex.exerciseId,
+        plannedSets: setsN,
+        targetReps: target.reps,
+        targetRir: deload ? 5 : target.rir,
+        sets: Array.from({ length: Math.max(1, setsN) }, () => ({
+          weightKg: suggestion?.weightKg ?? 0,
+          reps: suggestion?.reps ?? target.reps,
+          rir: deload ? 5 : target.rir,
+          done: false
+        }))
+      };
+    });
+    return {
+      id: uid(),
+      planId: saved.id,
+      date: todayISO(),
+      startedAt: (/* @__PURE__ */ new Date()).toISOString(),
+      weekIndex: week,
+      dayIndex: day,
+      dayName: dayPlan.name,
+      exercises,
+      conditioning: (plan.x.conditioning ?? []).map((c) => ({ exerciseId: c.exerciseId, durationMin: c.durationMin, done: false })),
+      mobility: (plan.x.mobility ?? []).flatMap((b) => b.items.map((item) => ({ id: item.id, done: false })))
+    };
+  }
+  function advanceCursor(current) {
+    const saved = current.plans.find((p) => p.id === current.activePlanId);
+    if (!saved || !current.cursor) return current;
+    const days = saved.plan.days.length;
+    let dayIndex = current.cursor.dayIndex + 1;
+    let weekIndex = current.cursor.weekIndex;
+    if (dayIndex >= days) {
+      dayIndex = 0;
+      weekIndex += 1;
+      if (weekIndex >= weekCount(saved.plan)) weekIndex = 0;
+    }
+    return { ...current, cursor: { planId: saved.id, weekIndex, dayIndex } };
+  }
+  async function persist() {
+    await saveApp(state);
+  }
+  function app() {
+    return document.getElementById("app");
+  }
+  function render() {
+    if (!state) return;
+    const current = tab();
+    document.getElementById("title").textContent = current === "plan" ? "Plan" : current === "history" ? "History" : current === "progress" ? "Progress" : current === "settings" ? "Settings" : "Today";
+    document.getElementById("sub").textContent = activePlan() ? activePlan().name : "No active plan";
+    for (const link of document.querySelectorAll("#nav a")) {
+      link.classList.toggle("on", link.getAttribute("href") === `#${current}`);
+    }
+    const root = app();
+    root.replaceChildren();
+    if (flash) root.append(h("p", { class: "banner" }, flash));
+    if (backupDue(state.settings.lastExportAt, Date.now(), hasData())) {
+      root.append(h("p", { class: "banner" }, "No backup exported in the last 14 days. Export a JSON copy from Settings."));
+    }
+    if (current === "plan") renderPlan(root);
+    else if (current === "history") renderHistory(root);
+    else if (current === "progress") renderProgress(root);
+    else if (current === "settings") renderSettings(root);
+    else if (ui.logging && state.draft) renderLogger(root);
+    else renderToday(root);
+  }
+  function renderToday(root) {
+    const saved = activePlan();
+    if (!saved || !state.cursor || state.cursor.planId !== saved.id) {
+      root.append(h("div", { class: "card" }, h("h2", {}, "No active plan"), h("p", { class: "muted" }, "Build a plan, then save it. Today\u2019s session will show up here."), h("a", { href: "#plan" }, "Go to Plan")));
+      return;
+    }
+    const plan = saved.plan;
+    const week = state.cursor.weekIndex;
+    const day = state.cursor.dayIndex;
+    const dayPlan = plan.days[day];
+    root.append(
+      h(
+        "div",
+        { class: "card" },
+        h("h2", {}, `${weekLabel(plan, week)} \xB7 ${dayTitle(dayPlan.name)}`),
+        h("p", { class: "muted" }, `${dayPlan.exercises.length} exercises`),
+        h("div", { class: "row" }, h("button", { "data-action": "prev-day", type: "button" }, "Previous"), h("button", { "data-action": "next-day", type: "button" }, "Next")),
+        state.draft ? h("button", { class: "primary", "data-action": "resume", type: "button" }, "Resume workout") : h("button", { class: "primary", "data-action": "start", type: "button" }, "Start workout")
+      )
+    );
+    const list = h("ol", { class: "card" });
+    dayPlan.exercises.forEach((ex, i) => {
+      const t = targetOf(plan, i, day, week);
+      const item = h("li", {}, `${nameOf(ex.exerciseId)} \xB7 ${isDeload(plan, week) ? deloadWorkingSets(t.sets) : t.sets} \xD7 ${t.reps}${plan.trackRir ? ` \xB7 RIR ${isDeload(plan, week) ? 5 : t.rir}` : ""}`);
+      const hint = hintFor(ex.exerciseId);
+      if (hint) item.append(h("div", { class: "muted" }, hint));
+      list.append(item);
+    });
+    root.append(list);
+  }
+  function renderLogger(root) {
+    const draft = state.draft;
+    const gym = activeGym();
+    root.append(h("div", { class: "card" }, h("h2", {}, `${weekLabel(activePlan().plan, draft.weekIndex)} \xB7 ${dayTitle(draft.dayName)}`), h("p", { class: "muted", id: "elapsed" }, "")));
+    draft.exercises.forEach((ex, ei) => {
+      const rec = EXERCISE_BY_ID.get(ex.exerciseId);
+      const prev = lastPerformance(finished(), ex.exerciseId);
+      const card = h("div", { class: "card" });
+      const hits = prsInSession(
+        { id: draft.id, date: todayISO(), exercises: draft.exercises },
+        finished()
+      ).filter((p) => p.exerciseId === ex.exerciseId);
+      card.append(
+        h("h3", {}, nameOf(ex.exerciseId), hits.length ? h("span", { class: "pr" }, " PR") : ""),
+        h("p", { class: "muted" }, `${MUSCLE[muscleOf(ex.exerciseId)] ?? muscleOf(ex.exerciseId)} \xB7 target ${ex.plannedSets ?? ex.sets.length} \xD7 ${ex.targetReps ?? "\u2014"} \xB7 RIR ${ex.targetRir ?? "\u2014"}`)
+      );
+      const hint = hintFor(ex.exerciseId);
+      if (hint) card.append(h("p", { class: "muted" }, hint));
+      if (prev) {
+        card.append(h("p", { class: "muted" }, `Last ${prev.date}: ${prev.sets.map((s) => `${fmt(s.weightKg)}\xD7${s.reps}`).join(", ")}`));
+      }
+      const working = ex.sets.find((s) => !s.warmup && s.weightKg > 0)?.weightKg ?? ex.sets[0]?.weightKg ?? 0;
+      if (working > 0 && rec) {
+        const warm = warmupLoads(working, 3, loadKind(rec.equipment), platesForExercise(ex.exerciseId, gym));
+        card.append(h("p", { class: "muted" }, `Warm-up: ${warm.map((w) => `${w.reps} @ ${fmt(w.weightKg)} kg`).join(" \xB7 ")}`));
+      }
+      ex.sets.forEach((set, si) => {
+        const row = h("div", { class: "sets" });
+        row.append(
+          field("kg", "weightKg", ei, si, set.weightKg),
+          field("reps", "reps", ei, si, set.reps),
+          field("RIR", "rir", ei, si, set.rir),
+          h("button", { type: "button", class: set.done ? "good" : "", "data-action": "done", "data-ex": String(ei), "data-set": String(si) }, set.skipped ? "Skip" : set.done ? "Done" : "Log")
+        );
+        card.append(row);
+      });
+      card.append(
+        h(
+          "div",
+          { class: "row" },
+          h("button", { type: "button", "data-action": "add-set", "data-ex": String(ei) }, "Add set"),
+          h("button", { type: "button", "data-action": "skip-set", "data-ex": String(ei) }, "Skip set"),
+          h("button", { type: "button", "data-action": "remove-set", "data-ex": String(ei) }, "Remove set"),
+          h("button", { type: "button", "data-action": "swap", "data-ex": String(ei) }, "Swap")
+        )
+      );
+      if (ui.swap === ei && rec) {
+        const options = EXERCISES.filter(
+          (e) => e.id !== ex.exerciseId && e.muscle === rec.muscle && e.equipment === rec.equipment && e.generatorEligible && e.evalTier !== "power" && exerciseAvailable(e, new Set(gym.equipment))
+        ).slice(0, 12);
+        const sel = h("select", { "data-action": "apply-swap", "data-ex": String(ei) });
+        sel.append(h("option", { value: "" }, "Choose a replacement"));
+        for (const opt of options) sel.append(h("option", { value: opt.id }, opt.name));
+        card.append(sel);
+      }
+      const note = h("textarea", { "data-note": String(ei) }, ex.notes ?? "");
+      note.placeholder = "Notes";
+      card.append(note);
+      root.append(card);
+    });
+    if (ui.adding) {
+      const search = h("input", { id: "add-q", placeholder: "Search exercises" });
+      const hits = h("div", { id: "add-hits" });
+      search.addEventListener("input", () => {
+        hits.replaceChildren();
+        const q = search.value.trim().toLowerCase();
+        if (q.length < 2) return;
+        for (const ex of EXERCISES.filter((e) => e.generatorEligible && exerciseAvailable(e, new Set(gym.equipment)) && e.name.toLowerCase().includes(q)).slice(0, 8)) {
+          hits.append(h("button", { type: "button", "data-action": "pick-add", "data-id": ex.id }, ex.name));
+        }
+      });
+      root.append(h("div", { class: "card" }, search, hits));
+    }
+    root.append(h("button", { type: "button", "data-action": "add-ex" }, ui.adding ? "Close search" : "Add exercise"));
+    if (draft.conditioning?.length) {
+      const box = h("div", { class: "card" }, h("h3", {}, "Conditioning"));
+      draft.conditioning.forEach((c, i) => {
+        box.append(
+          h("label", {}, hintFor(c.exerciseId) ? `${nameOf(c.exerciseId)} \xB7 ${hintFor(c.exerciseId)}` : nameOf(c.exerciseId)),
+          h("input", { "data-cond": String(i), "data-cond-field": "min", type: "number", value: String(c.durationMin) }),
+          h("label", {}, h("input", { "data-cond": String(i), "data-cond-field": "done", type: "checkbox" }), "Done")
+        );
+        const check2 = box.querySelectorAll('input[type="checkbox"]');
+        const last = check2[check2.length - 1];
+        if (last) last.checked = c.done;
+      });
+      root.append(box);
+    }
+    if (draft.mobility?.length) {
+      const box = h("div", { class: "card" }, h("h3", {}, "Mobility"));
+      const seen = /* @__PURE__ */ new Set();
+      draft.mobility.forEach((m, i) => {
+        if (seen.has(m.id)) return;
+        seen.add(m.id);
+        const label = h("label", {}, h("input", { "data-mob": String(i), type: "checkbox" }), ` ${nameOf(m.id)}`);
+        const input = label.querySelector("input");
+        input.checked = m.done;
+        box.append(label);
+      });
+      root.append(box);
+    }
+    const sessionNote = h("textarea", { "data-note": "session" }, draft.notes ?? "");
+    sessionNote.placeholder = "Session notes";
+    root.append(h("div", { class: "card" }, sessionNote, h("button", { class: "primary", type: "button", "data-action": "finish" }, "Finish workout")));
+    if (restEnds > Date.now()) {
+      root.append(
+        h(
+          "div",
+          { class: "timer", id: "rest" },
+          h("strong", { id: "rest-num" }, clock(restEnds - Date.now())),
+          h("div", { class: "row" }, h("button", { type: "button", "data-action": "rest-less" }, "\u221230s"), h("button", { type: "button", "data-action": "rest-more" }, "+30s"), h("button", { type: "button", "data-action": "rest-stop" }, "Skip"))
+        )
+      );
+    }
+  }
+  function field(label, name, ei, si, value) {
+    const wrap = h("label", {}, label);
+    const input = h("input", {
+      type: "number",
+      inputmode: "decimal",
+      step: name === "weightKg" ? "0.5" : "1",
+      "data-field": name,
+      "data-ex": String(ei),
+      "data-set": String(si),
+      value: fmt(value)
+    });
+    wrap.append(input);
+    return wrap;
+  }
+  function renderPlan(root) {
+    const saved = activePlan();
+    if (saved && state.cursor) {
+      root.append(
+        h(
+          "div",
+          { class: "card" },
+          h("h2", {}, `Active \xB7 ${saved.name}`),
+          h("p", { class: "muted" }, weekLabel(saved.plan, state.cursor.weekIndex)),
+          h("button", { class: "primary", type: "button", "data-action": "start" }, "Start workout")
+        )
+      );
+    }
+    if (state.plans.length) {
+      const list = h("div", { class: "card" }, h("h2", {}, "Saved plans"));
+      for (const p of state.plans) {
+        list.append(
+          h(
+            "div",
+            { class: "row" },
+            h("span", {}, p.name),
+            h("button", { type: "button", "data-action": "activate", "data-id": p.id }, p.id === state.activePlanId ? "Active" : "Use"),
+            h("button", { type: "button", "data-action": "delete-plan", "data-id": p.id }, "Delete")
+          )
+        );
+      }
+      root.append(list);
+    }
+    root.append(generatorCard());
+    if (pending) {
+      const card = h(
+        "div",
+        { class: "card" },
+        h("h2", {}, pending.name),
+        h("p", { class: "muted" }, `${pending.days.length} days`),
+        h("button", { class: "primary", type: "button", "data-action": "save-plan" }, "Save as active plan")
+      );
+      for (const day of pending.days) {
+        card.append(h("h3", {}, dayTitle(day.name)));
+        const items = h("ul");
+        for (const ex of day.exercises) {
+          const hint = hintFor(ex.exerciseId);
+          items.append(h("li", {}, hint ? `${nameOf(ex.exerciseId)} \u2014 ${hint}` : nameOf(ex.exerciseId)));
+        }
+        card.append(items);
+      }
+      root.append(card);
+    }
+  }
+  function generatorCard() {
+    const card = h("form", { id: "gen", class: "card" });
+    card.append(h("h2", {}, "New plan"));
+    const grid = h("div", { class: "grid" });
+    grid.append(
+      selectField("gender", "Gender", [
+        ["male", "Male"],
+        ["female", "Female"],
+        ["other", "Other (as male)"]
+      ]),
+      selectField("experience", "Experience", ["beginner", "intermediate", "advanced", "pro", "elite"].map((v) => [v, v]), "advanced"),
+      selectField("goal", "Goal", [
+        ["hypertrophy", "Muscle gain"],
+        ["strength", "Strength"],
+        ["endurance", "Endurance"]
+      ]),
+      selectField("sessionDuration", "Length", [
+        ["short", "Short"],
+        ["medium", "Medium"],
+        ["long", "Long"]
+      ], "medium"),
+      selectField("frequency", "Days / week", ["1", "2", "3", "4", "5", "6"].map((v) => [v, v]), "4"),
+      selectField("split", "Split", [
+        ["auto", "Automatic"],
+        ["full-body", "Full body"],
+        ["upper-lower", "Upper / lower"],
+        ["push-pull", "Push / pull"],
+        ["push-pull-legs", "Push / pull / legs"],
+        ["push-pull-legs-upper-lower", "PPL + upper / lower"]
+      ]),
+      selectField("planDuration", "Weeks", [
+        ["1", "Unlimited"],
+        ["4", "4"],
+        ["5", "5"],
+        ["6", "6"],
+        ["7", "7"]
+      ], "5"),
+      selectField("model", "Periodisation", [
+        ["linear-volume", "Linear volume"],
+        ["dup", "Daily undulating"],
+        ["block", "Block"]
+      ])
+    );
+    card.append(grid);
+    card.append(
+      h(
+        "div",
+        { class: "checks" },
+        check("deload", "Deload", false),
+        check("trackRir", "Track RIR", true),
+        check("setPeriodisation", "Periodise sets", true),
+        check("rirPeriodisation", "Periodise RIR", false),
+        check("cond", "Conditioning", false),
+        check("mob", "Mobility", false)
+      )
+    );
+    const muscles = h("div", { class: "grid" });
     for (const m of TPG_MUSCLES) {
-      const wrap = document.createElement("div");
-      const label = document.createElement("label");
-      label.textContent = MUSCLE_LABEL[m] ?? m;
-      label.htmlFor = `m-${m}`;
-      const select = document.createElement("select");
-      select.id = `m-${m}`;
-      select.dataset.muscle = m;
-      for (const [value, text] of [
+      muscles.append(selectField(`m-${m}`, MUSCLE[m] ?? m, [
         ["2", "Neutral"],
         ["3", "Focus"],
         ["1", "Neglect"]
-      ]) {
-        const opt = document.createElement("option");
-        opt.value = value;
-        opt.textContent = text;
-        select.append(opt);
+      ]));
+    }
+    card.append(h("h3", {}, "Priorities"), muscles);
+    card.append(h("label", {}, "Seed"), h("input", { id: "seed", type: "number", inputmode: "numeric", placeholder: "optional" }));
+    card.append(h("button", { class: "primary", type: "submit" }, "Generate"));
+    const err = h("p", { id: "gen-err", class: "muted" });
+    card.append(err);
+    return card;
+  }
+  function selectField(id, label, options, selected) {
+    const sel = h("select", { id });
+    for (const [value, text] of options) {
+      const opt = h("option", { value }, text);
+      if (value === selected) opt.selected = true;
+      sel.append(opt);
+    }
+    return h("div", {}, h("label", { for: id }, label), sel);
+  }
+  function check(id, text, on) {
+    const input = h("input", { id, type: "checkbox" });
+    input.checked = on;
+    return h("label", {}, input, ` ${text}`);
+  }
+  function renderHistory(root) {
+    const y = ui.year;
+    const m = ui.month;
+    const pad = mondayIndex(y, m);
+    const n = daysInMonth(y, m);
+    const dates = new Set(finished().map((s) => s.date));
+    const head = h("div", { class: "row" }, h("button", { type: "button", "data-action": "month-prev" }, "\u2039"), h("strong", {}, `${y}-${String(m).padStart(2, "0")}`), h("button", { type: "button", "data-action": "month-next" }, "\u203A"));
+    const cal = h("div", { class: "cal" });
+    for (const label of ["M", "T", "W", "T", "F", "S", "S"]) cal.append(h("span", { class: "muted" }, label));
+    for (let i = 0; i < pad; i++) cal.append(h("span", {}, ""));
+    for (let d = 1; d <= n; d++) {
+      const date = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      cal.append(h("button", { type: "button", class: dates.has(date) ? "has" : "", "data-action": "pick-date", "data-date": date }, String(d)));
+    }
+    root.append(h("div", { class: "card" }, head, cal));
+    const daySessions = finished().filter((s) => s.date === (ui.pickedDate || todayISO()));
+    const box = h("div", { class: "card" }, h("h2", {}, ui.pickedDate || "Sessions"));
+    if (!daySessions.length) box.append(h("p", { class: "muted" }, "No session on this day."));
+    for (const s of daySessions) {
+      box.append(h("button", { type: "button", "data-action": "open-session", "data-id": s.id }, `${s.dayName} \xB7 ${Math.round((s.durationSec ?? 0) / 60)} min`));
+    }
+    root.append(box);
+    if (ui.editId) root.append(sessionEditor(ui.editId));
+  }
+  function sessionEditor(id) {
+    const session = state.sessions.find((s) => s.id === id);
+    if (!session) return h("p", {}, "Missing session");
+    const earlier = finished().filter((s) => s.date < session.date || s.date === session.date && s.id < session.id);
+    const prs = prsInSession(session, earlier);
+    const card = h("div", { class: "card" }, h("h2", {}, `${session.date} \xB7 ${dayTitle(session.dayName)}`));
+    if (prs.length) card.append(h("p", { class: "pr" }, `PR \xB7 ${prs.map((p) => p.kind).join(", ")}`));
+    session.exercises.forEach((ex, ei) => {
+      card.append(h("h3", {}, nameOf(ex.exerciseId)));
+      const hint = hintFor(ex.exerciseId);
+      if (hint) card.append(h("p", { class: "muted" }, hint));
+      ex.sets.forEach((set, si) => card.append(field("kg", "weightKg", ei, si, set.weightKg), field("reps", "reps", ei, si, set.reps), field("RIR", "rir", ei, si, set.rir)));
+    });
+    card.append(
+      h("div", { class: "row" }, h("button", { type: "button", class: "primary", "data-action": "save-session", "data-id": id }, "Save"), h("button", { type: "button", "data-action": "delete-session", "data-id": id }, "Delete"))
+    );
+    return card;
+  }
+  function renderProgress(root) {
+    const today = todayISO();
+    const consistency = trainingConsistency(finished(), today);
+    root.append(
+      h(
+        "div",
+        { class: "card" },
+        h("h2", {}, "Consistency"),
+        h("p", {}, `${consistency.streak} day streak`),
+        h("p", { class: "muted" }, `${consistency.sessionsThisWeek} sessions this week \xB7 ${consistency.sessionsPerWeek.toFixed(1)} per week`)
+      )
+    );
+    const ids = [...new Set(finished().flatMap((s) => s.exercises.map((e) => e.exerciseId)))];
+    if (!ui.exerciseId && ids[0]) ui.exerciseId = ids[0];
+    const from = rangeStart(ui.range, today);
+    const series = ui.exerciseId ? exerciseSeries(finished(), ui.exerciseId, from, today) : [];
+    const card = h("div", { class: "card" }, h("h2", {}, "Exercise"));
+    const sel = h("select", { id: "prog-ex" });
+    for (const id of ids) sel.append(h("option", { value: id }, nameOf(id)));
+    sel.value = ui.exerciseId;
+    const ranges = h("div", { class: "row" });
+    for (const key of ["4w", "3m", "6m", "1y", "all"]) {
+      ranges.append(h("button", { type: "button", class: ui.range === key ? "on" : "", "data-action": "range", "data-range": key }, key));
+    }
+    const metrics = h("div", { class: "row" });
+    for (const key of ["e1rm", "best", "volume", "reps"]) {
+      metrics.append(h("button", { type: "button", class: ui.metric === key ? "on" : "", "data-action": "metric", "data-metric": key }, key));
+    }
+    card.append(sel, ranges, metrics, chart(series.map((p) => ui.metric === "e1rm" ? p.e1rm : ui.metric === "best" ? p.bestWeightKg : ui.metric === "volume" ? p.volume : p.reps)));
+    root.append(card);
+    const prCard = h("div", { class: "card" }, h("h2", {}, "Personal records"));
+    const seen = /* @__PURE__ */ new Set();
+    const ordered = [...finished()].sort((a, b) => a.date.localeCompare(b.date));
+    for (let i = 0; i < ordered.length; i++) {
+      for (const pr of prsInSession(ordered[i], ordered.slice(0, i))) {
+        const key = `${pr.exerciseId}:${pr.kind}:${pr.weightKg}`;
+        if (pr.kind !== "reps" && seen.has(`${pr.exerciseId}:${pr.kind}`)) continue;
+        seen.add(pr.kind === "reps" ? key : `${pr.exerciseId}:${pr.kind}`);
+        prCard.append(h("p", {}, `${nameOf(pr.exerciseId)} \xB7 ${pr.kind} \xB7 ${fmt(pr.weightKg)} kg \xD7 ${pr.reps}`));
       }
-      wrap.append(label, select);
-      host.append(wrap);
+    }
+    if (!seen.size) prCard.append(h("p", { class: "muted" }, "Records appear after the second time you beat yourself."));
+    root.append(prCard);
+    const plan = activePlan()?.plan;
+    const weekStart = rangeStart("4w", today);
+    const sets = hardSetsByMuscle(finished(), muscleOf, weekAgoMonday(today), today);
+    const vol = h("div", { class: "card" }, h("h2", {}, "Hard sets this week"));
+    const muscles = plan ? Object.keys(plan.x.weeklySummary.setsByMuscle) : Object.keys(sets);
+    for (const m of muscles) {
+      const got = sets[m] ?? 0;
+      const goal = plan?.x.weeklySummary.setsByMuscle[m] ?? 0;
+      if (!got && !goal) continue;
+      const pct = goal > 0 ? Math.min(100, got / goal * 100) : got > 0 ? 100 : 0;
+      vol.append(h("p", {}, `${MUSCLE[m] ?? m} ${got}${goal ? ` / ${goal}` : ""}`), h("div", { class: "bar" }, h("span", { style: `width:${pct}%` })));
+    }
+    root.append(vol);
+    void weekStart;
+    const bw = h("div", { class: "card" }, h("h2", {}, "Bodyweight"));
+    bw.append(h("input", { id: "bw", type: "number", inputmode: "decimal", step: "0.1", placeholder: "kg" }), h("button", { type: "button", "data-action": "add-bw" }, "Log today"));
+    bw.append(chart(state.bodyweight.filter((b) => !from || b.date >= from).map((b) => b.kg)));
+    root.append(bw);
+  }
+  function weekAgoMonday(today) {
+    const d = /* @__PURE__ */ new Date(`${today}T12:00:00Z`);
+    const day = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() - (day - 1));
+    return d.toISOString().slice(0, 10);
+  }
+  function chart(values) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 320 150");
+    svg.setAttribute("class", "chart");
+    if (!values.length) return svg;
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const span = max - min || 1;
+    const pts = values.map((v, i) => {
+      const x = values.length === 1 ? 160 : 12 + i / (values.length - 1) * 296;
+      const y = 138 - (v - min) / span * 120;
+      return `${x},${y}`;
+    });
+    const line = document.createElementNS(svg.namespaceURI, "polyline");
+    line.setAttribute("points", pts.join(" "));
+    line.setAttribute("fill", "none");
+    line.setAttribute("stroke", "#e08a4f");
+    line.setAttribute("stroke-width", "3");
+    svg.append(line);
+    return svg;
+  }
+  var MACHINE_GROUPS = [
+    { type: "selectorized", title: "Selectorized", note: "Stack step defaults to 5 kg. Change it on a machine that uses a different increment." },
+    { type: "plate", title: "Plate-loaded", note: "These use the 20 kg bar and 1.25 kg plates, so the step is 2.5 kg." },
+    { type: "cable", title: "Cables" },
+    { type: "free-weight", title: "Free weights" },
+    { type: "cardio", title: "Cardio", note: "Strength and muscle plans prefer the bikes. Treadmills and the stair climber are the other options." }
+  ];
+  function machineRow(machine, gym) {
+    const row = h("div", { class: "machine" });
+    const token = machine.equipmentIds[0] ?? "";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    if (machine.userAdded) {
+      input.dataset.option = token;
+      input.checked = Boolean(gym.optional?.[token]);
+    } else {
+      input.dataset.machine = String(machine.index);
+      input.checked = machine.enabled;
+    }
+    const body = h("div");
+    body.append(h("strong", {}, machine.name));
+    const meta = [machine.userAdded ? "Added" : "", machine.brand, machine.series, machine.count ? `\xD7${machine.count}` : ""].filter(Boolean).join(" \xB7 ");
+    body.append(h("p", { class: "muted" }, meta));
+    if (machine.type === "selectorized") {
+      const step = h("input", {
+        type: "number",
+        inputmode: "decimal",
+        step: "0.5",
+        "data-stack": String(machine.index),
+        value: String(machine.stackStepKg ?? gym.machineStepKg)
+      });
+      body.append(h("label", {}, "Stack step kg", step));
+    }
+    if (machine.userAdded && token === "dumbbells") {
+      const area = h("textarea", { id: "dumbbells" }, formatDumbbellList(gym.dumbbellsKg ?? []));
+      body.append(h("label", {}, "Dumbbells on the rack (kg)", area));
+    }
+    row.append(input, body);
+    return row;
+  }
+  function renderSettings(root) {
+    const gym = activeGym();
+    const card = h("div", { class: "card" }, h("h2", {}, "Gym"));
+    const sel = h("select", { id: "gym-pick" });
+    for (const g of state.gyms) sel.append(h("option", { value: g.id }, g.name));
+    sel.value = gym.id;
+    card.append(sel);
+    if (gym.machines?.length) {
+      card.append(h("p", { class: "muted" }, `${gym.branch ?? "My gym"}. Untick a machine that is broken or in use, then save. Bodyweight stays available. Units stay in kilograms.`));
+      const nums = h("div", { class: "grid" });
+      nums.append(numField("barKg", "Bar kg", gym.barKg), numField("barbellStepKg", "Plate step", gym.barbellStepKg), numField("machineStepKg", "Default stack step", gym.machineStepKg));
+      card.append(nums, h("button", { type: "button", "data-action": "save-gym" }, "Save gym"));
+      for (const group of MACHINE_GROUPS) {
+        const rows = gym.machines.filter((machine) => machine.type === group.type);
+        if (!rows.length) continue;
+        const block = h("div", {}, h("h3", {}, group.title));
+        if (group.note) block.append(h("p", { class: "muted" }, group.note));
+        for (const machine of rows) block.append(machineRow(machine, gym));
+        card.append(block);
+      }
+      const extras = h("div", {}, h("h3", {}, "Not in this gym"), h("p", { class: "muted" }, "Leave these off unless you add that piece."));
+      const checks = h("div", { class: "checks" });
+      for (const token of OPTIONAL_EQUIPMENT) {
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.dataset.option = token;
+        input.checked = Boolean(gym.optional?.[token]);
+        checks.append(h("label", {}, input, token));
+      }
+      extras.append(checks);
+      card.append(extras);
+    } else {
+      card.append(h("p", { class: "muted" }, "My gym is the profile a saved equipment list should replace. Units stay in kilograms."));
+      const nums = h("div", { class: "grid" });
+      nums.append(numField("barKg", "Bar kg", gym.barKg), numField("barbellStepKg", "Barbell step", gym.barbellStepKg), numField("dumbbellStepKg", "Dumbbell step", gym.dumbbellStepKg), numField("machineStepKg", "Machine step", gym.machineStepKg));
+      card.append(nums);
+      const tokens = h("div", { class: "checks" });
+      tokens.style.maxHeight = "220px";
+      tokens.style.overflow = "auto";
+      for (const token of allEquipmentTokens()) {
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.dataset.token = token;
+        input.checked = gym.equipment.includes(token);
+        tokens.append(h("label", {}, input, token));
+      }
+      card.append(tokens);
+    }
+    card.append(h("button", { type: "button", "data-action": "save-gym" }, "Save gym"));
+    root.append(card);
+    root.append(
+      h(
+        "div",
+        { class: "card" },
+        h("h2", {}, "Backup"),
+        h("p", { class: "muted" }, "Adding this page to your iPhone Home Screen keeps the log on the device. Safari can otherwise clear a site that has not been opened for a while."),
+        h("button", { type: "button", class: "primary", "data-action": "export" }, "Export JSON"),
+        h("label", {}, "Import"),
+        h("input", { id: "import-file", type: "file", accept: "application/json" })
+      )
+    );
+  }
+  function numField(id, label, value) {
+    return h("div", {}, h("label", {}, label), h("input", { id, type: "number", inputmode: "decimal", step: "0.5", value: String(value) }));
+  }
+  function clock(ms) {
+    const s = Math.ceil(ms / 1e3);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  }
+  function readLogger() {
+    if (!state.draft) return;
+    for (const input of document.querySelectorAll("[data-field]")) {
+      const ex = Number(input.dataset.ex);
+      const si = Number(input.dataset.set);
+      const row = state.draft.exercises[ex]?.sets[si];
+      if (!row) continue;
+      const n = Number(input.value);
+      if (!Number.isFinite(n)) continue;
+      if (input.dataset.field === "weightKg") row.weightKg = n;
+      if (input.dataset.field === "reps") row.reps = n;
+      if (input.dataset.field === "rir") row.rir = n;
+    }
+    for (const ta of document.querySelectorAll("[data-note]")) {
+      if (ta.dataset.note === "session") state.draft.notes = ta.value;
+      else {
+        const ex = state.draft.exercises[Number(ta.dataset.note)];
+        if (ex) ex.notes = ta.value;
+      }
+    }
+    for (const input of document.querySelectorAll("[data-cond]")) {
+      const item = state.draft.conditioning?.[Number(input.dataset.cond)];
+      if (!item) continue;
+      if (input.dataset.condField === "done") item.done = input.checked;
+      if (input.dataset.condField === "min") item.durationMin = Number(input.value) || 0;
+    }
+    for (const input of document.querySelectorAll("[data-mob]")) {
+      const item = state.draft.mobility?.[Number(input.dataset.mob)];
+      if (item && input.type === "checkbox") item.done = input.checked;
     }
   }
-  function equipmentFields() {
-    const host = el("equipment");
-    for (const token of EQUIPMENT) {
-      const label = document.createElement("label");
-      const input = document.createElement("input");
-      input.type = "checkbox";
-      input.value = token;
-      input.checked = HOME_GYM_EQUIPMENT.includes(token);
-      label.append(input, document.createTextNode(token));
-      host.append(label);
+  function readEdit(id) {
+    const session = state.sessions.find((s) => s.id === id);
+    if (!session) return;
+    for (const input of document.querySelectorAll("[data-field]")) {
+      const row = session.exercises[Number(input.dataset.ex)]?.sets[Number(input.dataset.set)];
+      if (!row) continue;
+      const n = Number(input.value);
+      if (!Number.isFinite(n)) continue;
+      if (input.dataset.field === "weightKg") row.weightKg = n;
+      if (input.dataset.field === "reps") row.reps = n;
+      if (input.dataset.field === "rir") row.rir = n;
+      row.done = true;
     }
   }
-  function syncFocus() {
-    const select = el("focusPath");
-    if (select.options.length) return;
-    for (const key of SESSION_PATH_KEYS) {
-      const opt = document.createElement("option");
-      opt.value = key;
-      opt.textContent = TEMPLATE_DISPLAY_NAMES[key] ?? key;
-      select.append(opt);
+  function startRest(exerciseId) {
+    const rec = EXERCISE_BY_ID.get(exerciseId);
+    const seconds = restSecondsForCategory(rec?.category ?? "category-3");
+    restEnds = Date.now() + seconds * 1e3;
+  }
+  function onGenerate(form) {
+    const data = new FormData(form);
+    void data;
+    const val = (id) => document.getElementById(id).value;
+    const on = (id) => document.getElementById(id).checked;
+    const include = [];
+    if (on("cond")) include.push("conditioning");
+    if (on("mob")) include.push("mobility");
+    const priorities = {};
+    for (const m of TPG_MUSCLES) {
+      const v = Number(val(`m-${m}`));
+      if (v === 1 || v === 3) priorities[m] = v;
     }
-  }
-  function focusPath() {
-    return el("focusPath").value.split("__");
-  }
-  function gymIds() {
-    const mode = document.querySelector('input[name="gym"]:checked').value;
-    let ids;
-    if (mode === "home") ids = idsForEquipment(HOME_GYM_EQUIPMENT);
-    else if (mode === "custom") {
-      const tokens = [...document.querySelectorAll("#equipment input:checked")].map((n) => n.value);
-      ids = idsForEquipment(tokens.length ? tokens : ["bodyweight"]);
-    } else ids = fullGymIds();
-    return ids.filter((id) => !excluded.has(id));
-  }
-  function priorities() {
-    const out = {};
-    for (const select of document.querySelectorAll("#muscles select")) {
-      const muscle = select.dataset.muscle;
-      if (select.value === "3") out[muscle] = 3;
-      if (select.value === "1") out[muscle] = 1;
-    }
-    return out;
-  }
-  function includeList() {
-    const out = [];
-    if (el("cond").checked) out.push("conditioning");
-    if (el("mob").checked) out.push("mobility");
-    if (el("neuro").checked) out.push("neuromotor");
-    return out;
-  }
-  function render(plan, error, raw) {
-    const host = el("results");
-    host.replaceChildren();
-    const card = document.createElement("div");
-    card.className = "card";
-    if (error || !plan) {
-      const p = document.createElement("p");
-      p.className = "warn";
-      p.textContent = error ?? "No plan";
-      card.append(p);
-      host.append(card);
+    const seedRaw = val("seed").trim();
+    const gym = activeGym();
+    const bonus = gym.machines ? exerciseBonus(gym.machines) : void 0;
+    const result = generatePlan({
+      input: {
+        gender: val("gender"),
+        experience: val("experience"),
+        goal: val("goal"),
+        frequency: Number(val("frequency")),
+        split: val("split"),
+        sessionDuration: val("sessionDuration"),
+        planDuration: Number(val("planDuration")),
+        deload: on("deload"),
+        trackRir: on("trackRir"),
+        setPeriodisation: on("setPeriodisation"),
+        rirPeriodisation: on("rirPeriodisation"),
+        availableExercises: idsForGym(gym),
+        seed: seedRaw ? Number(seedRaw) : void 0,
+        x: {
+          include,
+          periodisationModel: val("model"),
+          ...bonus && Object.keys(bonus).length ? { preferredExerciseBonus: bonus } : {},
+          ...gym.cardioOrder?.length ? { preferredCardioIds: gym.cardioOrder } : {}
+        },
+        ...priorities
+      }
+    });
+    const err = document.getElementById("gen-err");
+    if (!result.ok) {
+      if (err) err.textContent = result.muscles ? `${result.error}: ${result.muscles.join(", ")}` : result.error;
+      pending = null;
       return;
     }
-    const title = document.createElement("h2");
-    const english = DE_PLAN_NAMES[plan.name] ?? plan.name;
-    title.textContent = `${plan.name} \xB7 ${english}`;
-    card.append(title);
-    for (const w of plan.x.warnings) {
-      const p = document.createElement("p");
-      p.className = "warn";
-      p.textContent = w;
-      card.append(p);
-    }
-    const summary = document.createElement("p");
-    summary.className = "extra";
-    const bits = Object.entries(plan.x.weeklySummary.setsByMuscle).filter(([, n]) => n > 0).map(([m, n]) => `${MUSCLE_LABEL[m] ?? m} ${n}`);
-    summary.textContent = `Reference-week sets: ${bits.join(", ")}`;
-    card.append(summary);
-    const weeks = plan.days[0]?.exercises[0]?.weeks.length ?? 1;
-    let week = 0;
-    const weekBar = document.createElement("div");
-    weekBar.className = "weeks";
-    const daysHost = document.createElement("div");
-    const draw = () => {
-      daysHost.replaceChildren();
-      plan.days.forEach((day, di) => {
-        const block = document.createElement("div");
-        block.className = "day";
-        const h = document.createElement("h3");
-        h.textContent = `Day ${di + 1} \xB7 ${DE_DAY_NAMES[day.name] ?? day.name} (${day.name})`;
-        const list = document.createElement("ol");
-        list.className = "ex";
-        day.exercises.forEach((ex, i) => {
-          const rec = EXERCISE_BY_ID.get(ex.exerciseId);
-          const target = ex.weeks[Math.min(week, ex.weeks.length - 1)];
-          const li = document.createElement("li");
-          const idx = document.createElement("span");
-          idx.className = "idx";
-          idx.textContent = String(i + 1);
-          const body = document.createElement("div");
-          const name = document.createElement("div");
-          name.className = "name";
-          name.textContent = rec?.name ?? ex.exerciseId;
-          if (target.dropsets) {
-            const b = document.createElement("span");
-            b.className = "badge";
-            b.textContent = "Dropset";
-            name.append(b);
-          }
-          if (ex.supersets) {
-            const b = document.createElement("span");
-            b.className = "badge";
-            b.textContent = `Superset ${ex.supersets}`;
-            name.append(b);
-          }
-          const meta = document.createElement("div");
-          meta.className = "meta";
-          const rir = target.rir !== void 0 ? ` \xB7 RIR ${target.rir}` : "";
-          meta.textContent = `${MUSCLE_LABEL[rec?.muscle ?? ""] ?? rec?.muscle ?? ""} \xB7 ${target.sets} \xD7 ${target.reps ?? "\u2014"}${rir}`;
-          body.append(name, meta);
-          li.append(idx, body);
-          list.append(li);
-        });
-        block.append(h, list);
-        daysHost.append(block);
-      });
-      const cond = plan.x.conditioning ?? [];
-      const mob = plan.x.mobility ?? [];
-      if (cond.length || mob.length || (plan.x.neuromotor?.length ?? 0) > 0) {
-        const extra = document.createElement("div");
-        extra.className = "extra";
-        if (cond.length) {
-          const heading = document.createElement("h3");
-          heading.textContent = "Conditioning";
-          extra.append(heading);
-          const ul = document.createElement("ul");
-          for (const s of cond) {
-            const li = document.createElement("li");
-            const name = EXERCISE_BY_ID.get(s.exerciseId)?.name ?? s.exerciseId;
-            li.textContent = `${name}: ${s.durationMin} min ${s.intensity}${s.dayIndex === null ? "" : ` after day ${s.dayIndex + 1}`}`;
-            ul.append(li);
-          }
-          extra.append(ul);
-        }
-        if (mob.length) {
-          const h = document.createElement("h3");
-          h.textContent = "Mobility";
-          extra.append(h);
-          const ul = document.createElement("ul");
-          for (const block of mob) {
-            const li = document.createElement("li");
-            li.textContent = `${block.phase}: ${block.items.map((item) => item.id).join(", ")}`;
-            ul.append(li);
-          }
-          extra.append(ul);
-        }
-        daysHost.append(extra);
+    if (err) err.textContent = "";
+    pending = result.plan;
+    render();
+  }
+  function idsForGym(gym) {
+    return idsForEquipment(gym.equipment);
+  }
+  function readNumber(id, fallback) {
+    const node = document.getElementById(id);
+    const n = Number(node?.value);
+    return Number.isFinite(n) && n > 0 ? n : fallback;
+  }
+  function saveGymFromForm() {
+    const gym = activeGym();
+    if (gym.machines?.length) {
+      const optional = { ...gym.optional ?? {} };
+      for (const input of document.querySelectorAll("[data-option]")) {
+        if (input.dataset.option) optional[input.dataset.option] = input.checked;
       }
-    };
-    for (let w = 0; w < weeks; w++) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "ghost" + (w === 0 ? " on" : "");
-      b.textContent = `Week ${w + 1}`;
-      b.addEventListener("click", () => {
-        week = w;
-        for (const btn of weekBar.querySelectorAll("button")) btn.classList.remove("on");
-        b.classList.add("on");
-        draw();
+      const machines = gym.machines.map((machine) => {
+        if (machine.userAdded) {
+          const token = machine.equipmentIds[0] ?? "";
+          return { ...machine, enabled: Boolean(optional[token]) };
+        }
+        const box = document.querySelector(`[data-machine="${machine.index}"]`);
+        let stackStepKg = machine.stackStepKg;
+        if (machine.type === "selectorized") {
+          const step = Number(document.querySelector(`[data-stack="${machine.index}"]`)?.value);
+          if (Number.isFinite(step) && step > 0) stackStepKg = step;
+        }
+        return { ...machine, enabled: box ? box.checked : machine.enabled, stackStepKg };
       });
-      weekBar.append(b);
+      const parsed = parseDumbbellList(document.getElementById("dumbbells")?.value ?? "");
+      const equipment2 = composeEquipment(machines, optional);
+      const next = {
+        ...gym,
+        machines,
+        optional,
+        dumbbellsKg: parsed.length ? parsed : gym.dumbbellsKg,
+        equipment: equipment2,
+        barKg: readNumber("barKg", gym.barKg),
+        barbellStepKg: readNumber("barbellStepKg", gym.barbellStepKg),
+        machineStepKg: readNumber("machineStepKg", gym.machineStepKg)
+      };
+      state.gyms = state.gyms.map((g) => g.id === gym.id ? next : g);
+      if (gym.id === "my-gym") state = replaceMyGymEquipment(state, equipment2);
+      return;
     }
-    const actions = document.createElement("div");
-    actions.className = "row";
-    const save = document.createElement("button");
-    save.type = "button";
-    save.className = "ghost";
-    save.textContent = "Export JSON";
-    save.addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(raw, null, 2)], { type: "application/json" });
+    const equipment = [...document.querySelectorAll("[data-token]:checked")].map((n) => n.dataset.token);
+    state.gyms = state.gyms.map(
+      (g) => g.id === gym.id ? { ...g, equipment, barKg: readNumber("barKg", g.barKg), barbellStepKg: readNumber("barbellStepKg", g.barbellStepKg), dumbbellStepKg: readNumber("dumbbellStepKg", g.dumbbellStepKg), machineStepKg: readNumber("machineStepKg", g.machineStepKg) } : g
+    );
+    if (gym.id === "my-gym") state = replaceMyGymEquipment(state, equipment);
+  }
+  async function click(action, node) {
+    if (ui.logging) readLogger();
+    if (ui.editId) readEdit(ui.editId);
+    if (action === "start" || action === "resume") {
+      const saved = activePlan();
+      if (!saved || !state.cursor) return;
+      if (!state.draft || action === "start" && state.draft.dayIndex !== state.cursor.dayIndex) {
+        if (action === "start") state.draft = buildDraft(saved, state.cursor.weekIndex, state.cursor.dayIndex);
+      }
+      ui.logging = true;
+      location.hash = "#today";
+    } else if (action === "prev-day" || action === "next-day") {
+      const saved = activePlan();
+      if (!saved || !state.cursor) return;
+      const dir = action === "next-day" ? 1 : -1;
+      let day = state.cursor.dayIndex + dir;
+      let week = state.cursor.weekIndex;
+      if (day < 0) {
+        day = saved.plan.days.length - 1;
+        week = Math.max(0, week - 1);
+      }
+      if (day >= saved.plan.days.length) {
+        day = 0;
+        week = Math.min(weekCount(saved.plan) - 1, week + 1);
+      }
+      state.cursor = { ...state.cursor, dayIndex: day, weekIndex: week };
+    } else if (action === "done") {
+      const ex = state.draft?.exercises[Number(node.dataset.ex)];
+      const set = ex?.sets[Number(node.dataset.set)];
+      if (!ex || !set) return;
+      set.done = !set.done;
+      set.skipped = false;
+      if (set.done) {
+        const next = ex.sets[Number(node.dataset.set) + 1];
+        const rec = EXERCISE_BY_ID.get(ex.exerciseId);
+        if (next && !next.done) {
+          const sug = suggestLaterSet({
+            previous: set,
+            planReps: ex.targetReps ?? set.reps,
+            planRir: ex.targetRir ?? set.rir,
+            deload: isDeload(activePlan().plan, state.draft.weekIndex),
+            kind: loadKind(rec?.equipment ?? "other"),
+            gym: platesForExercise(ex.exerciseId, activeGym())
+          });
+          if (sug) {
+            next.weightKg = sug.weightKg;
+            next.reps = sug.reps;
+            next.rir = sug.rir;
+          }
+        }
+        startRest(ex.exerciseId);
+      }
+    } else if (action === "add-set") {
+      const ex = state.draft?.exercises[Number(node.dataset.ex)];
+      const last = ex?.sets[ex.sets.length - 1];
+      ex?.sets.push({ weightKg: last?.weightKg ?? 0, reps: last?.reps ?? ex.targetReps ?? 8, rir: last?.rir ?? ex.targetRir ?? 2, done: false });
+    } else if (action === "remove-set") {
+      const ex = state.draft?.exercises[Number(node.dataset.ex)];
+      if (ex && ex.sets.length > 1) ex.sets.pop();
+    } else if (action === "skip-set") {
+      const ex = state.draft?.exercises[Number(node.dataset.ex)];
+      const open = ex?.sets.find((s) => !s.done);
+      if (open) {
+        open.skipped = true;
+        open.done = true;
+      }
+    } else if (action === "swap") {
+      ui.swap = ui.swap === Number(node.dataset.ex) ? -1 : Number(node.dataset.ex);
+    } else if (action === "add-ex") {
+      ui.adding = !ui.adding;
+    } else if (action === "pick-add") {
+      state.draft?.exercises.push({
+        exerciseId: node.dataset.id,
+        plannedSets: 3,
+        targetReps: 8,
+        targetRir: 2,
+        sets: [0, 1, 2].map(() => ({ weightKg: 0, reps: 8, rir: 2, done: false }))
+      });
+      ui.adding = false;
+    } else if (action === "finish") {
+      if (!state.draft) return;
+      const end = /* @__PURE__ */ new Date();
+      state.draft.finishedAt = end.toISOString();
+      state.draft.date = todayISO();
+      state.draft.durationSec = Math.max(60, Math.round((end.getTime() - Date.parse(state.draft.startedAt)) / 1e3));
+      for (const ex of state.draft.exercises) ex.sets = ex.sets.filter((set) => set.done || set.skipped);
+      state.sessions.push(state.draft);
+      state.draft = null;
+      state = advanceCursor(state);
+      ui.logging = false;
+      location.hash = "#history";
+      ui.pickedDate = todayISO();
+    } else if (action === "save-plan" && pending) {
+      const saved = { id: uid(), name: `${pending.name} ${todayISO()}`, savedAt: (/* @__PURE__ */ new Date()).toISOString(), plan: pending };
+      state.plans.unshift(saved);
+      state.activePlanId = saved.id;
+      state.cursor = { planId: saved.id, weekIndex: 0, dayIndex: 0 };
+      pending = null;
+      flash = "Plan saved.";
+    } else if (action === "activate") {
+      state.activePlanId = node.dataset.id;
+      state.cursor = { planId: node.dataset.id, weekIndex: 0, dayIndex: 0 };
+    } else if (action === "delete-plan") {
+      state.plans = state.plans.filter((p) => p.id !== node.dataset.id);
+      if (state.activePlanId === node.dataset.id) {
+        state.activePlanId = state.plans[0]?.id ?? null;
+        state.cursor = state.activePlanId ? { planId: state.activePlanId, weekIndex: 0, dayIndex: 0 } : null;
+      }
+    } else if (action === "month-prev" || action === "month-next") {
+      const dir = action === "month-next" ? 1 : -1;
+      const d = new Date(Date.UTC(ui.year, ui.month - 1 + dir, 1));
+      ui.year = d.getUTCFullYear();
+      ui.month = d.getUTCMonth() + 1;
+    } else if (action === "pick-date") {
+      ui.pickedDate = node.dataset.date;
+      ui.editId = "";
+    } else if (action === "open-session") {
+      ui.editId = node.dataset.id;
+    } else if (action === "save-session") {
+      ui.editId = "";
+      flash = "Session updated.";
+    } else if (action === "delete-session") {
+      state.sessions = state.sessions.filter((s) => s.id !== node.dataset.id);
+      ui.editId = "";
+    } else if (action === "range") {
+      ui.range = node.dataset.range;
+    } else if (action === "metric") {
+      ui.metric = node.dataset.metric;
+    } else if (action === "add-bw") {
+      const kg = Number(document.getElementById("bw").value);
+      if (kg > 0) {
+        state.bodyweight = state.bodyweight.filter((b) => b.date !== todayISO());
+        state.bodyweight.push({ date: todayISO(), kg });
+        state.bodyweight.sort((a, b) => a.date.localeCompare(b.date));
+      }
+    } else if (action === "save-gym") {
+      saveGymFromForm();
+      flash = "Gym saved.";
+    } else if (action === "export") {
+      const file = exportBackup(state, (/* @__PURE__ */ new Date()).toISOString());
+      state = file.app;
+      const blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "plan.json";
+      a.download = "training-log.json";
       a.click();
       URL.revokeObjectURL(a.href);
-    });
-    actions.append(save);
-    card.append(weekBar, daysHost, actions);
-    host.append(card);
-    draw();
+    } else if (action === "rest-more") restEnds += 3e4;
+    else if (action === "rest-less") restEnds = Math.max(Date.now(), restEnds - 3e4);
+    else if (action === "rest-stop") restEnds = 0;
+    await persist();
+    render();
   }
-  function onSubmit(event) {
+  document.body.addEventListener("click", (event) => {
+    const node = event.target.closest("[data-action]");
+    if (!node) return;
     event.preventDefault();
-    const mode = document.querySelector('input[name="mode"]:checked').value;
-    const seedRaw = el("seed").value.trim();
-    const seed = seedRaw === "" ? void 0 : Number(seedRaw);
-    const tight = el("tight").value.split(",").map((s) => s.trim()).filter(Boolean);
-    const x = {
-      include: includeList(),
-      cardioGoal: el("cardioGoal").value,
-      tightAreas: tight,
-      periodisationModel: el("model").value
-    };
-    const common = {
-      gender: el("gender").value,
-      experience: el("experience").value,
-      goal: el("goal").value,
-      sessionDuration: el("sessionDuration").value,
-      availableExercises: gymIds(),
-      seed,
-      x
-    };
-    const result = mode === "workout" ? generateWorkout({
-      input: {
-        ...common,
-        frequency: "eeh",
-        eeh: true,
-        deload: el("wdeload").checked,
-        trackRir: el("wtrackRir").checked,
-        days: focusPath()
+    void click(node.dataset.action, node);
+  });
+  document.body.addEventListener("change", (event) => {
+    const target = event.target;
+    if (target.id === "prog-ex") {
+      ui.exerciseId = target.value;
+      render();
+    }
+    if (target.id === "gym-pick") {
+      state.activeGymId = target.value;
+      void persist().then(render);
+    }
+    if (target.id === "import-file") {
+      const file = target.files?.[0];
+      if (!file) return;
+      void file.text().then((text) => {
+        state = importBackup(JSON.parse(text));
+        return persist();
+      }).then(() => {
+        flash = "Backup restored.";
+        render();
+      }).catch(() => {
+        flash = "That file could not be read.";
+        render();
+      });
+    }
+    if (target instanceof HTMLSelectElement && target.dataset.action === "apply-swap") {
+      readLogger();
+      const ex = state.draft?.exercises[Number(target.dataset.ex)];
+      if (ex && target.value) {
+        ex.exerciseId = target.value;
+        ui.swap = -1;
+        void persist().then(render);
       }
-    }) : generatePlan({
-      input: {
-        ...common,
-        frequency: Number(el("frequency").value),
-        split: el("split").value,
-        planDuration: Number(el("planDuration").value),
-        deload: el("deload").checked,
-        trackRir: el("trackRir").checked,
-        setPeriodisation: el("setPeriodisation").checked,
-        rirPeriodisation: el("rirPeriodisation").checked,
-        ...priorities()
-      }
+    }
+  });
+  document.body.addEventListener("submit", (event) => {
+    const form = event.target;
+    if (form.id !== "gen") return;
+    event.preventDefault();
+    onGenerate(form);
+  });
+  setInterval(() => {
+    const node = document.getElementById("rest-num");
+    const elapsed = document.getElementById("elapsed");
+    if (elapsed && state?.draft) {
+      const sec = Math.round((Date.now() - Date.parse(state.draft.startedAt)) / 1e3);
+      elapsed.textContent = clock(sec * 1e3);
+    }
+    if (!node) return;
+    const left = restEnds - Date.now();
+    if (left <= 0) {
+      restEnds = 0;
+      render();
+    } else node.textContent = clock(left);
+  }, 500);
+  void loadApp().then((loaded) => {
+    state = loaded;
+    if (location.hash === "") location.hash = "#today";
+    render();
+    navigator.storage?.persist?.().catch(() => {
     });
-    if (!result.ok) render(null, `${result.error}${result.muscles ? `: ${result.muscles.join(", ")}` : ""}`, result);
-    else render(result.plan, null, result.plan);
-  }
-  function wireExclude() {
-    const input = el("exclude");
-    const hits = el("exclude-hits");
-    const chosen = el("excluded");
-    const drawChosen = () => {
-      chosen.replaceChildren();
-      for (const id of excluded) {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "ghost";
-        b.textContent = `${EXERCISE_BY_ID.get(id)?.name ?? id} \xD7`;
-        b.addEventListener("click", () => {
-          excluded.delete(id);
-          drawChosen();
-        });
-        chosen.append(b);
-      }
-    };
-    input.addEventListener("input", () => {
-      const q = input.value.trim().toLowerCase();
-      hits.replaceChildren();
-      if (q.length < 2) return;
-      const matches = EXERCISES.filter((e) => e.generatorEligible && e.name.toLowerCase().includes(q)).slice(0, 8);
-      for (const ex of matches) {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "ghost";
-        b.textContent = ex.name;
-        b.addEventListener("click", () => {
-          excluded.add(ex.id);
-          input.value = "";
-          hits.replaceChildren();
-          drawChosen();
-        });
-        hits.append(b);
-      }
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {
     });
-  }
-  function syncMode() {
-    const workout = document.querySelector('input[name="mode"]:checked').value === "workout";
-    el("plan-only").classList.toggle("hidden", workout);
-    el("workout-only").classList.toggle("hidden", !workout);
-  }
-  function syncGym() {
-    const custom = document.querySelector('input[name="gym"]:checked').value === "custom";
-    el("equipment").classList.toggle("hidden", !custom);
-  }
-  muscleFields();
-  equipmentFields();
-  syncFocus();
-  wireExclude();
-  for (const input of document.querySelectorAll('input[name="mode"]')) input.addEventListener("change", syncMode);
-  for (const input of document.querySelectorAll('input[name="gym"]')) input.addEventListener("change", syncGym);
-  el("form").addEventListener("submit", onSubmit);
+  });
+  window.addEventListener("hashchange", () => {
+    if (tab() !== "today") ui.logging = false;
+    render();
+  });
 })();
 
   </script>
