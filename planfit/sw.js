@@ -1,4 +1,4 @@
-const CACHE = 'gym-planner-v11';
+const CACHE = 'gym-planner-v12';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.add('./index.html').catch(() => undefined)));
